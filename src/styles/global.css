@@ -1,0 +1,614 @@
+/* ---------------------------------------------------------------------------
+   Mailtemi — global design system
+   Same iOS-inspired language as the IMtemi site: system type, pill buttons,
+   soft depth, glass surfaces — in Mailtemi's warm orange palette.
+--------------------------------------------------------------------------- */
+
+:root {
+  /* Brand — Mailtemi orange with amber/yellow support (#FE6019 heritage) */
+  --orange: #fe6019;
+  --amber: #fb9a1f;
+  --yellow: #fdc60a;
+  --brand: #c14a05;            /* AA-contrast solid for links / small text accents */
+  --brand-deep: #9a3b04;
+  --brand-gradient: linear-gradient(120deg, #fe6019 0%, #fb9a1f 55%, #fdc60a 100%);
+  /* Darker stops for gradient TEXT on light backgrounds (>=3:1 large-text AA) */
+  --brand-gradient-text: linear-gradient(120deg, #c14a05 0%, #a95804 55%, #8a6a00 100%);
+
+  --bg: #fdfcfb;
+  --surface: #ffffff;
+  --surface-2: #f7f5f2;
+  --ink: #1d1d1f;
+  --ink-2: #55595e;
+  --ink-3: #6e7178;
+  --line: rgba(29, 29, 31, 0.08);
+
+  --dark-bg: #16100b;
+  --dark-surface: #211a13;
+  --dark-ink: #f7f5f2;
+  --dark-ink-2: #b3aca4;
+
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-pill: 980px;
+
+  --shadow-soft: 0 1px 2px rgba(40, 26, 12, 0.05), 0 14px 40px rgba(40, 26, 12, 0.08);
+  --shadow-lift: 0 2px 4px rgba(40, 26, 12, 0.06), 0 24px 64px rgba(40, 26, 12, 0.14);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --wrap: 1120px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Anchored elements (section ids, markdown heading ids) clear the sticky header */
+[id] {
+  scroll-margin-top: 76px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: rgba(254, 96, 25, 0.22);
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* ------------------------------------------------------------------ type */
+
+h1, h2, h3 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+}
+
+.section-title {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  margin: 14px 0 16px;
+}
+
+.section-lead {
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  color: var(--ink-2);
+  max-width: 44rem;
+  text-wrap: pretty;
+}
+
+.grad-text {
+  background: var(--brand-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+  cursor: pointer;
+  border: 0;
+}
+
+.btn:hover {
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(40, 26, 12, 0.22);
+}
+
+.btn-primary:hover {
+  background: #000;
+}
+
+.btn-ghost {
+  background: rgba(29, 29, 31, 0.05);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  background: rgba(29, 29, 31, 0.09);
+}
+
+/* ---------------------------------------------------------------- header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(253, 252, 251, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.brand-mark:hover {
+  text-decoration: none;
+}
+
+.brand-mark img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-nav a {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.site-nav a:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav .nav-cta {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.site-nav .nav-cta:hover {
+  background: #000;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 44px 0 56px;
+  color: var(--ink-3);
+  font-size: 0.92rem;
+}
+
+.site-footer .cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.site-footer .brand-mark {
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.site-footer a {
+  color: var(--ink-2);
+}
+
+.site-footer .fine {
+  margin-top: 26px;
+  max-width: 46rem;
+  color: var(--ink-2);
+}
+
+.site-footer .copyright {
+  margin-top: 14px;
+  color: var(--ink-3);
+}
+
+/* -------------------------------------------------------------- sections */
+
+.section {
+  padding: clamp(72px, 10vw, 120px) 0;
+}
+
+.section-dark {
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+}
+
+.section-dark .section-lead {
+  color: var(--dark-ink-2);
+}
+
+.section-tint {
+  background: var(--surface-2);
+}
+
+/* ---------------------------------------------------------------- reveal
+   Scroll-reveal: elements with [data-reveal] fade + rise into place when
+   they enter the viewport. Hidden state only applies once JS confirms it
+   is running (html.js), so content is never lost without JavaScript. */
+
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px) scale(0.995);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ----------------------------------------------------------------- cards */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ----------------------------------------------- shared blog post cards */
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.post-card {
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.post-card:hover {
+  text-decoration: none;
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+}
+
+.post-card .thumb {
+  display: block;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.post-card .thumb img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.post-card .body {
+  padding: 20px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.post-card time {
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+
+.post-card h3 {
+  font-size: 1.18rem;
+  margin: 10px 0 8px;
+}
+
+.post-card p {
+  color: var(--ink-2);
+  font-size: 0.96rem;
+  flex: 1;
+}
+
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.cat-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(254, 96, 25, 0.09);
+  color: var(--brand-deep);
+}
+
+a.cat-chip:hover {
+  background: rgba(254, 96, 25, 0.16);
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------ pagination */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 48px;
+}
+
+.pagination a,
+.pagination span {
+  min-width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.pagination a:hover {
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.pagination .current {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+/* ----------------------------------------------------------------- prose */
+
+.prose {
+  max-width: 42rem;
+  margin-inline: auto;
+  font-size: 1.06rem;
+}
+
+.prose h2 {
+  font-size: 1.55rem;
+  margin: 2.2em 0 0.6em;
+}
+
+.prose h3 {
+  font-size: 1.2rem;
+  margin: 1.8em 0 0.5em;
+}
+
+.prose h4, .prose h5, .prose h6 {
+  font-size: 1.05rem;
+  margin: 1.6em 0 0.4em;
+}
+
+.prose p {
+  margin: 0 0 1.15em;
+  color: #33363a;
+}
+
+.prose ul, .prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.3em;
+  color: #33363a;
+}
+
+.prose li {
+  margin-bottom: 0.4em;
+}
+
+.prose img {
+  border-radius: var(--radius-md);
+  margin: 1.4em auto;
+  box-shadow: var(--shadow-soft);
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--orange);
+  padding-left: 1.1em;
+  color: var(--ink-2);
+  margin: 1.4em 0;
+}
+
+.prose code {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 0.15em 0.4em;
+}
+
+.prose pre {
+  border-radius: var(--radius-md);
+  padding: 1.1em 1.3em;
+  margin: 1.4em 0;
+  overflow-x: auto;
+  font-size: 0.88em;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.prose table {
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  width: 100%;
+  font-size: 0.95em;
+}
+
+.prose th, .prose td {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.prose th {
+  background: var(--surface-2);
+}
+
+.prose strong {
+  color: var(--ink);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2em 0;
+}
+
+@media (max-width: 900px) {
+  .post-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .site-nav {
+    gap: 14px;
+  }
+
+  .site-nav a:not(.nav-cta) {
+    font-size: 0.88rem;
+  }
+}
+
+/* Narrow phones: let the header wrap onto two rows so every nav item,
+   including the Download pill, stays reachable. */
+@media (max-width: 560px) {
+  .site-header .bar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    row-gap: 6px;
+  }
+
+  .site-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 620px) {
+  .post-grid {
+    grid-template-columns: 1fr;
+  }
+}

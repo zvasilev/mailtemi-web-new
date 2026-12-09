@@ -1,0 +1,84 @@
+---
+import type { Lang } from '../i18n/utils';
+interface Props { slug: string; lang: Lang; compact?: boolean; }
+const { slug, lang, compact = false } = Astro.props;
+const labels = lang === 'bg' ? {
+  editor: 'Локален редактор', draft: 'Чернова', published: 'За публикуване',
+  both: 'Публикуване на двата езика', saving: 'Записване…',
+  saved: 'Записано в Markdown. Ще влезе в сила при следващото публикуване на сайта.',
+  help: 'Променя локалния Markdown файл. Не публикува сайта.', error: 'Записът не успя. Опитайте отново.',
+} : {
+  editor: 'Local editor', draft: 'Draft', published: 'Published',
+  both: 'Publish both languages', saving: 'Saving…',
+  saved: 'Saved to Markdown. Takes effect on the next site deployment.',
+  help: 'Updates the local Markdown file. Does not deploy the site.', error: 'Save failed. Please retry.',
+};
+---
+<div class:list={['blog-editor', { compact }]} data-blog-editor data-slug={slug} data-lang={lang} data-saving={labels.saving} data-saved={labels.saved} data-error={labels.error}>
+  <div class="editor-row">
+    <strong>{labels.editor}</strong>
+    <label>{lang.toUpperCase()}
+      <select aria-label={`${labels.editor} · ${lang.toUpperCase()}`} data-editor-state disabled>
+        <option value="true">{labels.draft}</option>
+        <option value="false">{labels.published}</option>
+      </select>
+    </label>
+    {!compact && <button type="button" data-editor-both disabled>{labels.both}</button>}
+  </div>
+  {!compact && <p>{labels.help}</p>}
+  <span class="editor-status" role="status" aria-live="polite"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-blog-editor]').forEach(async editor => {
+    const select = editor.querySelector<HTMLSelectElement>('[data-editor-state]')!;
+    const both = editor.querySelector<HTMLButtonElement>('[data-editor-both]');
+    const status = editor.querySelector<HTMLElement>('.editor-status')!;
+    let token = '';
+    const slug = editor.dataset.slug!;
+    const language = editor.dataset.lang!;
+    try {
+      const response = await fetch(`/__editor/blog?slug=${encodeURIComponent(slug)}`);
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      token = data.token;
+      if (!data.states[language]) throw new Error();
+      select.value = String(data.states[language].draft);
+      select.disabled = false;
+      if (both) both.disabled = !data.states.en || !data.states.bg;
+    } catch { status.textContent = editor.dataset.error!; }
+    async function save(target: string, draft: boolean) {
+      select.disabled = true;
+      if (both) both.disabled = true;
+      status.textContent = editor.dataset.saving!;
+      try {
+        const response = await fetch('/__editor/blog', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Editor-Token': token },
+          body: JSON.stringify({ slug, language: target, draft }),
+        });
+        if (!response.ok) throw new Error();
+        status.textContent = editor.dataset.saved!;
+        // Astro watches the Markdown file. Reload after its content update.
+        window.setTimeout(() => window.location.reload(), 700);
+      } catch {
+        status.textContent = editor.dataset.error!;
+        select.disabled = false;
+        if (both) both.disabled = false;
+      }
+    }
+    select.addEventListener('change', () => save(language, select.value === 'true'));
+    both?.addEventListener('click', () => save('both', false));
+  });
+</script>
+<style>
+  .blog-editor { margin-bottom: 24px; padding: 16px; border: 1px solid #edc8aa; border-radius: 12px; background: #fff8f1; font-size: .85rem; }
+  .editor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  label { display: inline-flex; align-items: center; gap: 8px; }
+  select, button { font: inherit; padding: 7px 10px; border: 1px solid #d5c6b8; border-radius: 7px; color: var(--ink); background: white; }
+  button { cursor: pointer; }
+  :disabled { opacity: .55; }
+  p { color: var(--muted); margin: 10px 0 0; font-size: .8rem; }
+  .editor-status { display: block; font-size: .8rem; margin-top: 6px; }
+  .editor-status:empty { display: none; }
+  .compact { margin: 0 16px 16px; padding: 10px; }
+  .compact strong { font-size: .75rem; }
+</style>

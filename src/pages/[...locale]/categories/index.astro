@@ -1,0 +1,81 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getPostsForLang, slugifyCategory, categoryLabel } from '../../../lib/blog';
+import { localeStaticPaths, localePath, useTranslations } from '../../../i18n/utils';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const href = (p: string) => localePath(lang, p);
+
+const posts = await getPostsForLang(lang);
+const counts = new Map<string, { name: string; count: number }>();
+for (const post of posts) {
+  for (const cat of post.data.categories) {
+    const slug = slugifyCategory(cat);
+    const entry = counts.get(slug) ?? { name: cat, count: 0 };
+    entry.count += 1;
+    counts.set(slug, entry);
+  }
+}
+const categories = [...counts.entries()].sort((a, b) => b[1].count - a[1].count);
+---
+
+<Base title={t('cats.pageTitle')} description={t('cats.pageDesc')} lang={lang} path="categories">
+  <section class="section cats">
+    <div class="wrap">
+      <div data-reveal>
+        <span class="eyebrow">{t('blog.eyebrow')}</span>
+        <h1 class="section-title">{t('cats.title')}</h1>
+        <p class="section-lead">{t('cats.lead')}</p>
+      </div>
+      <div class="cat-cloud" data-reveal style="--reveal-delay: 120ms">
+        {categories.map(([slug, { name, count }]) => (
+          <a class="cat-pill card" href={href(`categories/${slug}`)}>
+            {categoryLabel(name, lang)} <span>{count}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cats {
+    min-height: 55vh;
+  }
+
+  .cat-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    color: var(--ink);
+    transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.3s ease;
+  }
+
+  .cat-pill:hover {
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .cat-pill span {
+    background: rgba(254, 96, 25, 0.1);
+    color: var(--brand);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+  }
+</style>

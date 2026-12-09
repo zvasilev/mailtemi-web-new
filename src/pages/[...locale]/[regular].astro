@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { entrySlug, getPageEntry } from '../../lib/blog';
+import { locales, localeParam } from '../../i18n/utils';
+
+export async function getStaticPaths() {
+  // FAQ, privacy, and terms render as plain prose pages; the changelog has
+  // its own route with custom components. Each locale gets the translated
+  // entry where one exists and the default-language entry otherwise, so
+  // English-only documents (privacy, terms) still resolve under /bg.
+  const all = await getCollection('pages', ({ data }) => !data.draft);
+  const slugs = [...new Set(all.map((page) => entrySlug(page.id)))].filter((s) => s !== 'changelog');
+
+  const paths = [];
+  for (const lang of locales) {
+    for (const slug of slugs) {
+      const page = await getPageEntry(slug, lang);
+      if (!page) continue;
+      paths.push({
+        params: { locale: localeParam(lang), regular: slug },
+        props: { page, lang, slug },
+      });
+    }
+  }
+  return paths;
+}
+
+const { page, lang, slug } = Astro.props;
+if (slug === 'terms' || slug === 'privacy') return Astro.redirect(`${lang === 'bg' ? '/bg' : ''}/legal/#${slug}`);
+const { Content } = await render(page);
+---
+
+<Base title={`${page.data.title.trim()} — Mailtemi`} lang={lang} path={slug}>
+  <section class="section">
+    <div class="wrap">
+      <header class="page-head" data-reveal>
+        <h1>{page.data.title}</h1>
+      </header>
+      <div class="prose" data-reveal style="--reveal-delay: 120ms">
+        <Content />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    max-width: 42rem;
+    margin: 0 auto 36px;
+  }
+
+  .page-head h1 {
+    font-size: clamp(2rem, 4.5vw, 2.9rem);
+  }
+</style>

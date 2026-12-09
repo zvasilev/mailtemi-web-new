@@ -1,0 +1,50 @@
+---
+
+import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import MailShowcase from '../components/MailShowcase.astro';
+import CalendarShowcase from '../components/CalendarShowcase.astro';
+import ContactsFilesShowcase from '../components/ContactsFilesShowcase.astro';
+import ConnectionsSummary from '../components/ConnectionsSummary.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import inbox from '../assets/screenshots/ios/01_inbox.png';
+import calendar from '../assets/screenshots/android/02_multiday.png';
+import { localeStaticPaths, localePath, useTranslations } from '../i18n/utils';
+
+
+import type { Lang } from '../i18n/utils';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const hero = await getEntry('homepage', lang);
+if (!hero) throw new Error(`Missing homepage content for ${lang}`);
+const { Content: HeroDescription } = await render(hero);
+const appStore = 'https://apps.apple.com/us/app/mailtemi-mail-contacts/id1090492306';
+const googlePlay = 'https://play.google.com/store/apps/details?id=com.mailtemi.email';
+const areas = [{ icon:'mail', label:t('area.mail'), anchor:'mail' }, { icon:'calendar', label:t('area.calendar'), anchor:'calendar' }, { icon:'users', label:t('area.contacts'), anchor:'contacts' }, { icon:'files', label:t('area.files'), anchor:'files' }];
+const mailLabel = t('area.mail');
+const calendarLabel = t('area.calendar');
+
+---
+
+        <section class="duo-hero">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">{hero.data.eyebrow}</p>
+            <h1>{hero.data.title}<br /><em>{hero.data.accent}</em></h1>
+            <div class="hero-lead"><HeroDescription /></div>
+            <div class="downloads" id="download">
+              <a class="store-button" href={appStore} rel="noopener"><span>{t('hero.ctaIos')}</span><strong>App Store</strong></a>
+              <a class="store-button secondary" href={googlePlay} rel="noopener"><span>{t('hero.ctaAndroid')}</span><strong>Google Play</strong></a>
+            </div>
+            <p class="hero-note">{hero.data.note}</p>
+          </div>
+          <div class="hero-phones">
+            <figure class="hero-device ios"><div class="phone-frame"><Image src={inbox} alt={`Mailtemi · iOS · ${mailLabel}`} widths={[220, 400, 600]} sizes="(max-width: 600px) 42vw, 202px" format="webp" loading="eager" /></div><figcaption>iOS · {mailLabel}</figcaption></figure>
+            <figure class="hero-device android"><div class="phone-frame"><Image src={calendar} alt={`Mailtemi · Android · ${calendarLabel}`} widths={[220, 400, 600]} sizes="(max-width: 600px) 42vw, 202px" format="webp" loading="eager" /></div><figcaption>Android · {calendarLabel}</figcaption></figure>
+          </div>
+        </section>
+        <div class="area-strip">{areas.map(area => area.anchor ? <a href={`#${area.anchor}`}><FeatureIcon name={area.icon} />{area.label}</a> : <span><FeatureIcon name={area.icon} />{area.label}</span>)}</div>
+        <MailShowcase lang={lang} />
+        <CalendarShowcase lang={lang} />
+        <ContactsFilesShowcase lang={lang} />
+        <ConnectionsSummary lang={lang} />

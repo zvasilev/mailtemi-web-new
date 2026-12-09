@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BlogEditor from './BlogEditor.astro';
+import { dateFmtFor, entrySlug, slugifyCategory, categoryLabel } from '../lib/blog';
+import { defaultLang, localePath, type Lang } from '../i18n/utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  delay?: number;
+  lang?: Lang;
+}
+
+const { post, delay = 0, lang = defaultLang } = Astro.props;
+
+const dateFmt = dateFmtFor(lang);
+const postHref = localePath(lang, `blog/${entrySlug(post.id)}`);
+const href = (p: string) => localePath(lang, p);
+---
+
+<article class="post-card card" data-reveal style={`--reveal-delay: ${delay}ms`}>
+  {post.data.image && (
+    <a class="thumb" href={postHref} tabindex="-1" aria-hidden="true">
+      <img src={post.data.image} alt="" loading="lazy" width="640" height="360" />
+    </a>
+  )}
+  <div class="body">
+    {post.data.date && (
+      <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
+    )}
+    <h3><a href={postHref}>{post.data.title}</a></h3>
+    <p>{post.data.subtitle}</p>
+    <div class="cat-chips">
+      {post.data.categories.map((cat) => (
+        post.data.draft
+          ? <span class="cat-chip">{categoryLabel(cat, lang)}</span>
+          : <a class="cat-chip" href={href(`categories/${slugifyCategory(cat)}`)}>{categoryLabel(cat, lang)}</a>
+      ))}
+    </div>
+  </div>
+  {import.meta.env.DEV && <BlogEditor slug={entrySlug(post.id)} lang={lang} compact />}
+</article>
+
+<style>
+  .post-card h3 a {
+    color: var(--ink);
+  }
+
+  .post-card h3 a:hover {
+    color: var(--brand);
+    text-decoration: none;
+  }
+</style>

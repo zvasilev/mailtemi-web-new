@@ -1,0 +1,64 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getPostsForLang, slugifyCategory, categoryLabel } from '../../../lib/blog';
+import { locales, localeParam, localePath, useTranslations } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const slugs = new Map<string, string>();
+    for (const post of await getPostsForLang(lang)) {
+      for (const cat of post.data.categories) {
+        slugs.set(slugifyCategory(cat), cat);
+      }
+    }
+    for (const [slug, name] of slugs) {
+      paths.push({ params: { locale: localeParam(lang), category: slug }, props: { name, lang } });
+    }
+  }
+  return paths;
+}
+
+const { category } = Astro.params;
+const { name, lang } = Astro.props;
+const t = useTranslations(lang);
+const href = (p: string) => localePath(lang, p);
+
+const posts = (await getPostsForLang(lang)).filter((post) =>
+  post.data.categories.some((cat) => slugifyCategory(cat) === category)
+);
+---
+
+<Base title={`${categoryLabel(name, lang)} — ${t('blog.brand')}`} description={`${t('cats.pageDesc')} ${categoryLabel(name, lang)}`} lang={lang} path={`categories/${category}`}>
+  <section class="section cat-page">
+    <div class="wrap">
+      <div data-reveal>
+        <a class="back" href={href('categories')}>{t('cat.back')}</a>
+        <span class="eyebrow">{t('cat.eyebrow')}</span>
+        <h1 class="section-title">{categoryLabel(name, lang)}</h1>
+        <p class="section-lead">{posts.length} {posts.length === 1 ? t('cat.postsOne') : t('cat.postsMany')}</p>
+      </div>
+      <div class="post-grid cat-grid">
+        {posts.map((post, i) => <PostCard post={post} delay={(i % 3) * 100} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cat-page {
+    min-height: 60vh;
+  }
+
+  .back {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 500;
+    margin-bottom: 26px;
+  }
+
+  .cat-grid {
+    margin-top: 44px;
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostCard from './PostCard.astro';
+import { defaultLang, localePath, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  currentPage: number;
+  totalPages: number;
+  lang?: Lang;
+}
+
+const { posts, currentPage, totalPages, lang = defaultLang } = Astro.props;
+
+const t = useTranslations(lang);
+const href = (p: string) => localePath(lang, p);
+const pageUrl = (n: number) => href(n <= 1 ? 'blog' : `blog/page/${n}`);
+---
+
+<section class="section blog-list">
+  <div class="wrap">
+    <div data-reveal>
+      <span class="eyebrow">{t('blog.eyebrow')}</span>
+      <h1 class="section-title">{t('blog.title')}</h1>
+      <p class="section-lead">
+        {t('blog.pageDesc')}{' '}
+        {t('blog.browsePre')}<a href={href('categories')}>{t('blog.browseCat')}</a>{t('blog.browseMid')}<a href={href('rss.xml')}>{t('nav.rss')}</a>{t('blog.browsePost')}
+      </p>
+      {import.meta.env.DEV && <p><a href={href('drafts')}>{t('post.drafts')} →</a></p>}
+    </div>
+
+    <div class="post-grid list-grid">
+      {posts.map((post, i) => <PostCard post={post} delay={(i % 3) * 100} lang={lang} />)}
+    </div>
+
+    {totalPages > 1 && (
+      <nav class="pagination" aria-label={t('blog.pagination')}>
+        {currentPage > 1 && <a href={pageUrl(currentPage - 1)} aria-label={t('blog.prevPage')}>←</a>}
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
+          n === currentPage
+            ? <span class="current" aria-current="page">{n}</span>
+            : <a href={pageUrl(n)}>{n}</a>
+        )}
+        {currentPage < totalPages && <a href={pageUrl(currentPage + 1)} aria-label={t('blog.nextPage')}>→</a>}
+      </nav>
+    )}
+  </div>
+</section>
+
+<style>
+  .blog-list {
+    min-height: 60vh;
+  }
+
+  .list-grid {
+    margin-top: 44px;
+  }
+</style>

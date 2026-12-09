@@ -1,0 +1,89 @@
+<svg width="1024" height="682" viewBox="0 0 1024 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: sealed notification travelling from mail server through a stateless proxy and APNs/FCM to a phone">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdfcfb"/>
+      <stop offset="100%" stop-color="#f7f5f2"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fe6019"/>
+      <stop offset="55%" stop-color="#fb9a1f"/>
+      <stop offset="100%" stop-color="#fdc60a"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2d3748"/>
+      <stop offset="100%" stop-color="#1a202c"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c14a05"/>
+    </marker>
+  </defs>
+
+  <rect width="1024" height="682" fill="url(#bg)"/>
+
+  <!-- DUMMY watermark -->
+  <text x="512" y="366" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="190" font-weight="800" fill="#c14a05" opacity="0.06" letter-spacing="14">DUMMY</text>
+
+  <text x="512" y="88" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="40" font-weight="700" fill="#1a1614">Push Notifications</text>
+  <text x="512" y="126" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="19" fill="#6b625c">A sealed envelope no one in the middle can open</text>
+
+  <!-- chain -->
+  <g font-family="Inter, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <!-- mail server -->
+    <rect x="64" y="250" width="184" height="150" rx="18" fill="#ffffff" stroke="#e6e0d9" stroke-width="2"/>
+    <rect x="96" y="284" width="120" height="16" rx="5" fill="url(#brand)"/>
+    <rect x="96" y="312" width="120" height="16" rx="5" fill="#e6e0d9"/>
+    <rect x="96" y="340" width="76" height="16" rx="5" fill="#e6e0d9"/>
+    <text x="156" y="428" font-size="19" font-weight="600" fill="#1a1614">Your mail server</text>
+    <text x="156" y="452" font-size="15" fill="#6b625c">encrypts + signs</text>
+
+    <!-- proxy -->
+    <rect x="332" y="250" width="184" height="150" rx="18" fill="#ffffff" stroke="#e6e0d9" stroke-width="2"/>
+    <rect x="382" y="292" width="84" height="66" rx="10" fill="none" stroke="#c14a05" stroke-width="2.5"/>
+    <path d="M 382 300 L 424 330 L 466 300" fill="none" stroke="#c14a05" stroke-width="2.5"/>
+    <circle cx="424" cy="325" r="15" fill="#fdc60a" opacity="0.9"/>
+    <path d="M 418 325 v -7 a 6 6 0 0 1 12 0 v 7" fill="none" stroke="#9a3b04" stroke-width="2.5"/>
+    <rect x="416" y="324" width="16" height="13" rx="3" fill="#9a3b04"/>
+    <text x="424" y="428" font-size="19" font-weight="600" fill="#1a1614">Push proxy</text>
+    <text x="424" y="452" font-size="15" fill="#6b625c">stateless — nothing stored</text>
+
+    <!-- APNs / FCM -->
+    <rect x="600" y="250" width="184" height="150" rx="18" fill="#ffffff" stroke="#e6e0d9" stroke-width="2"/>
+    <g stroke="#c14a05" stroke-width="2.5" fill="none" opacity="0.85">
+      <path d="M 660 348 a 32 32 0 0 1 64 0"/>
+      <path d="M 646 348 a 46 46 0 0 1 92 0"/>
+      <path d="M 632 348 a 60 60 0 0 1 120 0"/>
+    </g>
+    <circle cx="692" cy="348" r="8" fill="#c14a05"/>
+    <text x="692" y="428" font-size="19" font-weight="600" fill="#1a1614">APNs / FCM</text>
+    <text x="692" y="452" font-size="15" fill="#6b625c">carries, cannot read</text>
+
+    <!-- phone -->
+    <rect x="884" y="238" width="112" height="188" rx="20" fill="url(#phone)"/>
+    <rect x="894" y="252" width="92" height="160" rx="12" fill="#ffffff"/>
+    <rect x="904" y="266" width="72" height="34" rx="8" fill="#f7f5f2" stroke="#e6e0d9"/>
+    <rect x="912" y="276" width="12" height="12" rx="3" fill="url(#brand)"/>
+    <rect x="930" y="277" width="38" height="4" rx="2" fill="#c9c1b9"/>
+    <rect x="930" y="286" width="28" height="4" rx="2" fill="#e6e0d9"/>
+    <rect x="904" y="310" width="72" height="6" rx="3" fill="#e6e0d9"/>
+    <rect x="904" y="324" width="52" height="6" rx="3" fill="#e6e0d9"/>
+    <text x="940" y="452" font-size="15" fill="#6b625c">your device</text>
+
+    <!-- arrows -->
+    <g stroke="#c14a05" stroke-width="2.5" marker-end="url(#arrow)">
+      <line x1="256" y1="325" x2="322" y2="325"/>
+      <line x1="524" y1="325" x2="590" y2="325"/>
+      <line x1="792" y1="325" x2="874" y2="325"/>
+    </g>
+
+    <!-- sync back -->
+    <path d="M 940 480 C 940 560, 156 560, 156 490" fill="none" stroke="#9a3b04" stroke-width="2.5"
+          stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+    <text x="548" y="580" font-size="16" fill="#6b625c">then the app asks your server what changed</text>
+  </g>
+
+  <text x="512" y="640" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="14" fill="#a39a92" letter-spacing="2">PLACEHOLDER ARTWORK</text>
+</svg>

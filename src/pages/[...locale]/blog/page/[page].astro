@@ -1,0 +1,36 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import BlogList from '../../../../components/BlogList.astro';
+import { getPostsForLang, PAGE_SIZE } from '../../../../lib/blog';
+import { locales, localeParam, useTranslations } from '../../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const posts = await getPostsForLang(lang);
+    const totalPages = Math.ceil(posts.length / PAGE_SIZE);
+    // Page 1 lives at /blog; only 2..N are generated here (same as the original site).
+    for (let n = 2; n <= totalPages; n++) {
+      paths.push({ params: { locale: localeParam(lang), page: String(n) }, props: { lang } });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentPage = Number(Astro.params.page);
+
+const posts = await getPostsForLang(lang);
+const totalPages = Math.ceil(posts.length / PAGE_SIZE);
+const pagePosts = posts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+---
+
+<Base
+  title={`${t('blog.pageTitleN')} ${currentPage} — Mailtemi`}
+  description={t('blog.pageDesc')}
+  lang={lang}
+  path={`blog/page/${currentPage}`}
+>
+  <BlogList posts={pagePosts} currentPage={currentPage} totalPages={totalPages} lang={lang} />
+</Base>

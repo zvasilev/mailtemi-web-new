@@ -1,0 +1,163 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import FeatureIcon from './FeatureIcon.astro';
+import { useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const section = await getEntry('featureSections', `${lang}/calendar`);
+if (!section) throw new Error(`Missing Calendar section content for ${lang}`);
+const { Content: Introduction } = await render(section);
+const entries = (await getCollection('features', ({ id, data }) =>
+  id.startsWith(`${lang}/`) && data.group === 'calendar' && !data.draft
+)).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const rendered = await Promise.all(entries.map(async entry => ({ ...entry, ...(await render(entry)) })));
+const views = rendered.filter(entry => entry.data.layout === 'gallery');
+const details = rendered.filter(entry => entry.data.layout === 'detail');
+const spotlights = rendered.filter(entry => entry.data.layout === 'spotlight');
+for (const { id, data } of spotlights) {
+  for (const region of data.regions ?? []) {
+    if (!data.screenshot || region.x + region.width > data.screenshot.width || region.y + region.height > data.screenshot.height) {
+      throw new Error(`Crop region outside the screenshot in features/${id}.`);
+    }
+  }
+}
+---
+
+<section class="calendar-section" id="calendar" aria-labelledby="calendar-title">
+  <header class="calendar-heading">
+    <p class="eyebrow">{section.data.eyebrow}</p>
+    <h2 id="calendar-title">{section.data.title}</h2>
+    <div class="calendar-introduction"><Introduction /></div>
+  </header>
+
+  {views.length > 0 && <div class="calendar-gallery" data-calendar-gallery>
+    <div class="gallery-copy">
+      <h3>{section.data.overviewTitle}</h3>
+      {section.data.overviewText && <p class="gallery-introduction">{section.data.overviewText}</p>}
+      <div class="view-picker" role="group" aria-label={t('calendar.viewsLabel')}>
+        {views.map(({ data }, index) => <button type="button" class="view-choice" data-calendar-choice={`calendar-view-${index}`} aria-controls={`calendar-view-${index}`} aria-pressed={index === 0}>
+          <FeatureIcon name="calendar" />
+          <span>{data.title}<small>{data.caption}</small></span>
+        </button>)}
+      </div>
+    </div>
+    <div class="gallery-stage" aria-live="polite" aria-atomic="true">
+      {views.map(({ data, Content }, index) => <figure id={`calendar-view-${index}`} class:list={['calendar-view', data.presentation]} data-calendar-panel hidden={index !== 0}>
+        <div class="calendar-device">
+          <Image src={data.screenshot!} alt={data.screenshotAlt} widths={data.presentation === 'tablet' ? [640, 960, 1280] : [280, 460, 690]} sizes={data.presentation === 'tablet' ? '(max-width: 600px) 85vw, 480px' : '(max-width: 600px) 210px, 230px'} format="webp" loading="lazy" />
+        </div>
+        <figcaption><span class="device-caption">{data.caption}</span><div class="view-description"><Content /></div></figcaption>
+      </figure>)}
+    </div>
+  </div>}
+
+  {spotlights.length > 0 && <div class="calendar-spotlights">
+    {spotlights.map(({ data, Content }) => {
+      const region = data.regions?.[0];
+      return <article class="calendar-invitation">
+        <div class="invitation-copy"><span class="invitation-icon"><FeatureIcon name="mail" /></span><h3>{data.title}</h3><div class="invitation-description"><Content /></div></div>
+        {data.screenshot && <figure class="invitation-visual">
+          {region ? <div class="invitation-crop" style={`aspect-ratio: ${region.width} / ${region.height}`}>
+            <Image src={data.screenshot} alt={data.screenshotAlt} widths={[660, 990, 1320]} sizes="(max-width: 600px) 85vw, 510px" format="webp" loading="lazy"
+              style={`width: ${data.screenshot.width / region.width * 100}%; left: ${-region.x / region.width * 100}%; top: ${-region.y / region.height * 100}%`} />
+          </div> : <Image src={data.screenshot} alt={data.screenshotAlt} widths={[400, 800]} format="webp" loading="lazy" />}
+          {data.caption && <figcaption>{data.caption}</figcaption>}
+        </figure>}
+      </article>;
+    })}
+  </div>}
+
+  {details.length > 0 && <section class="calendar-details" aria-labelledby="calendar-details-title">
+    <h3 id="calendar-details-title">{section.data.highlightsTitle}</h3>
+    <div class="calendar-detail-grid">
+      {details.map(({ data, Content }) => <article class="calendar-detail"><span class="detail-icon"><FeatureIcon name={data.icon} /></span><h4>{data.title}</h4><div class="detail-description"><Content /></div></article>)}
+    </div>
+  </section>}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-calendar-gallery]').forEach(gallery => {
+    const buttons = gallery.querySelectorAll<HTMLButtonElement>('[data-calendar-choice]');
+    const panels = gallery.querySelectorAll<HTMLElement>('[data-calendar-panel]');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      panels.forEach(panel => { panel.hidden = panel.id !== button.dataset.calendarChoice; });
+    }));
+  });
+</script>
+
+<style>
+  .calendar-section { max-width: 1120px; margin: 0 auto; padding: 70px 44px 80px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+  /* Keep every view in the same grid cell so switching cannot resize the gallery. */
+  .calendar-view[hidden] { display: grid !important; visibility: hidden; pointer-events: none; }
+  .calendar-heading { max-width: 720px; margin-bottom: 36px; }
+  .eyebrow { color: var(--muted); font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 15px; }
+  h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.12; font-weight: 650; letter-spacing: -.045em; margin: 0 0 17px; }
+  .calendar-introduction { color: var(--muted); font-size: 1.05rem; line-height: 1.7; max-width: 620px; }
+  .calendar-introduction :global(p) { margin: 0; }
+  .calendar-gallery { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 35px; padding: 36px; background: #edf2fb; border-radius: 24px; }
+  .gallery-copy { min-width: 0; }
+  .gallery-copy h3 { margin: 0 0 16px; max-width: 310px; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 600; }
+  .gallery-introduction { margin: 0 0 26px; color: var(--muted); font-size: .95rem; line-height: 1.7; max-width: 330px; }
+  .view-picker { display: grid; gap: 9px; }
+  .view-choice { display: flex; align-items: center; gap: 13px; padding: 15px 16px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--muted); text-align: left; font: inherit; cursor: pointer; min-width: 0; }
+  .view-choice > span { min-width: 0; font-size: .95rem; font-weight: 600; line-height: 1.4; }
+  .view-choice small { display: block; font-size: .75rem; font-weight: 400; margin-top: 3px; }
+  .view-choice[aria-pressed='true'] { background: white; color: #315998; border-color: #d7e1f1; box-shadow: 0 2px 6px #243a5a05; }
+  .view-choice:hover { background: #ffffff99; }
+  .view-choice:focus-visible { outline: 3px solid #315998; outline-offset: 3px; }
+  .gallery-stage { min-width: 0; display: grid; }
+  .calendar-view { grid-area: 1 / 1; margin: 0; width: 100%; display: grid; grid-template-rows: 510px auto; justify-items: center; align-content: start; gap: 17px; }
+  .calendar-device { border: 5px solid #25262b; border-radius: 32px; width: 230px; overflow: hidden; box-shadow: 0 16px 30px #21324a14; background: #25262b; }
+  .calendar-device { align-self: center; }
+  .calendar-device img { display: block; width: 100%; height: auto; }
+  .tablet .calendar-device { width: 100%; max-width: 480px; border-radius: 17px; }
+  .calendar-view figcaption { text-align: center; color: var(--muted); max-width: 370px; }
+  .device-caption { font-size: .75rem; }
+  .view-description { font-size: .875rem; line-height: 1.6; margin-top: 9px; }
+  .view-description :global(p) { margin: 0; }
+  .calendar-spotlights { margin-top: 30px; display: grid; gap: 24px; }
+  .calendar-invitation { padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 36px; align-items: center; border-radius: 20px; background: var(--soft); }
+  .invitation-icon { display: inline-block; color: var(--brand); margin-bottom: 10px; }
+  .invitation-copy h3 { font-size: 1.5rem; letter-spacing: -.035em; line-height: 1.25; font-weight: 600; margin: 0 0 12px; }
+  .invitation-description { color: var(--muted); font-size: .95rem; line-height: 1.7; max-width: 490px; }
+  .invitation-description :global(p) { margin: 0; }
+  .invitation-visual { margin: 0; min-width: 0; width: 100%; max-width: 300px; justify-self: center; }
+  .invitation-crop { width: 100%; position: relative; overflow: hidden; border-radius: 17px; }
+  .invitation-crop img { position: absolute; max-width: none; height: auto; }
+  .invitation-visual figcaption { text-align: center; font-size: .75rem; color: var(--muted); margin-top: 12px; }
+  .calendar-details { margin-top: 44px; }
+  .calendar-details > h3 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.035em; margin: 0 0 27px; }
+  .calendar-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 28px; }
+  .detail-icon { color: var(--brand); display: block; margin-bottom: 13px; }
+  .calendar-detail h4 { font-size: 1rem; line-height: 1.3; font-weight: 600; letter-spacing: -.025em; margin: 0 0 9px; }
+  .detail-description { color: var(--muted); font-size: .875rem; line-height: 1.7; }
+  .detail-description :global(p) { margin: 0; }
+  @media(max-width:800px) {
+    .calendar-gallery { padding: 28px; grid-template-columns: .9fr 1.1fr; gap: 22px; }
+    .calendar-view { grid-template-rows: 470px auto; }
+    .calendar-device { width: 210px; }
+    .view-choice { padding-inline: 12px; }
+    .calendar-invitation { padding: 26px; gap: 25px; }
+  }
+  @media(max-width:600px) {
+    .calendar-section { padding: 48px 20px; }
+    .calendar-gallery { padding: 25px 20px; grid-template-columns: 1fr; gap: 28px; }
+    .gallery-copy h3 { max-width: none; }
+    .gallery-introduction { margin-bottom: 20px; max-width: none; }
+    .view-picker { grid-template-columns: 1fr; gap: 6px; }
+    .view-choice { padding: 10px 12px; min-height: 58px; }
+    .view-choice > span { font-size: .9rem; }
+    .calendar-device { max-width: 100%; width: 210px; border-width: 4px; border-radius: 28px; }
+    .tablet .calendar-device { border-radius: 12px; }
+    .calendar-view figcaption { max-width: 280px; }
+    .calendar-invitation { padding: 24px 20px; grid-template-columns: 1fr; gap: 24px; }
+    .invitation-description { font-size: .95rem; }
+    .calendar-detail-grid { gap: 25px; }
+    .detail-description { font-size: .95rem; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getDraftPosts } from '../../lib/blog';
+import { localeStaticPaths, useTranslations } from '../../i18n/utils';
+export function getStaticPaths() {
+  return import.meta.env.DEV ? localeStaticPaths() : [];
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getDraftPosts(lang);
+---
+<Base title={`${t('post.drafts')} — Mailtemi`} lang={lang} path="drafts" noindex>
+  <section class="section"><div class="wrap">
+    <header><h1>{t('post.drafts')}</h1><p>{t('post.draftNotice')}</p></header>
+    <div class="post-grid">{posts.map(post => <PostCard post={post} lang={lang} />)}</div>
+  </div></section>
+</Base>
+<style>header { margin-bottom: 32px; } header p { color: var(--muted); }</style>

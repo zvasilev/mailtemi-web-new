@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import BlogList from '../../../components/BlogList.astro';
+import { getPostsForLang, PAGE_SIZE } from '../../../lib/blog';
+import { localeStaticPaths, useTranslations } from '../../../i18n/utils';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const posts = await getPostsForLang(lang);
+const totalPages = Math.ceil(posts.length / PAGE_SIZE);
+---
+
+<Base
+  title={t('blog.pageTitle')}
+  description={t('blog.pageDesc')}
+  lang={lang}
+  path="blog"
+>
+  <BlogList posts={posts.slice(0, PAGE_SIZE)} currentPage={1} totalPages={totalPages} lang={lang} />
+</Base>
