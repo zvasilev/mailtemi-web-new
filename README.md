@@ -109,10 +109,10 @@ is published in the changelog with its App Store release date, 2026-12-09.
 ## Roadmap
 
 Edit `src/content/roadmap/en/*.md` and their Bulgarian equivalents. There are
-three feature items: Calendar Free/Busy, platform integration and GTK desktop.
+five feature items: Calendar Free/Busy, platform integration, better search,
+full offline mode and desktop apps.
 Change title, order, body or draft visibility to update the priorities.
-`templates/roadmap.md` is an example. The retained visual anchor is
-`public/images/gtk/gtk-combined.png`. Shipped features are presented on the
+`templates/roadmap.md` is an example. Shipped features are presented on the
 homepage, not as roadmap promises.
 
 ## Terms and Privacy
