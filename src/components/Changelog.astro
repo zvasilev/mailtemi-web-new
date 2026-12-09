@@ -1,0 +1,70 @@
+---
+interface Props {
+  date: string;
+}
+
+const { date } = Astro.props;
+---
+
+<section class="changelog-entry">
+  <h2 class="version">{date}</h2>
+  <div class="entry-card card">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .changelog-entry {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    margin-bottom: 36px;
+    align-items: start;
+  }
+
+  .version {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    padding-top: 26px;
+    position: sticky;
+    top: 76px;
+  }
+
+  .entry-card {
+    padding: 26px 30px;
+    font-size: 1rem;
+  }
+
+  .entry-card :global(ul),
+  .entry-card :global(ol) {
+    padding-left: 1.3em;
+    margin: 0.5em 0 1em;
+    color: #33363a;
+  }
+
+  .entry-card :global(li) {
+    margin-bottom: 0.35em;
+  }
+
+  .entry-card :global(p) {
+    margin: 0.5em 0;
+    color: #33363a;
+  }
+
+  .entry-card :global(> :last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 720px) {
+    .changelog-entry {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .version {
+      position: static;
+      padding-top: 0;
+    }
+  }
+</style>

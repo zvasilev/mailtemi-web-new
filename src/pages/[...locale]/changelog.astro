@@ -1,0 +1,14 @@
+---
+import {getCollection,render} from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import {localeStaticPaths,useTranslations} from '../../i18n/utils';
+import {entryLang,entrySlug,dateFmtFor} from '../../lib/blog';
+export const getStaticPaths=localeStaticPaths;
+const {lang}=Astro.props; const t=useTranslations(lang);
+const all=await getCollection('releases',({data})=>!data.draft);
+const translated=new Map(all.filter(e=>entryLang(e.id)===lang).map(e=>[entrySlug(e.id),e]));
+const releases=all.filter(e=>entryLang(e.id)==='en').map(e=>translated.get(entrySlug(e.id))??e).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf() || b.data.version.localeCompare(a.data.version,undefined,{numeric:true}));
+const entries=await Promise.all(releases.map(async e=>({...e,...await render(e)})));
+---
+<Base title={t('clog.pageTitle')} lang={lang} path="changelog"><header class="page-heading"><h1>{t('clog.title')}</h1><p>{t('clog.lead')}</p></header><div class="release-list">{entries.map(({data,Content})=><article id={`v${data.version}`}><header><h2><a href={`#v${data.version}`}>v{data.version}</a></h2><time datetime={data.date.toISOString()}>{dateFmtFor(lang).format(data.date)}</time></header><div class="prose"><Content /></div></article>)}</div></Base>
+<style>.release-list{padding:10px 44px 55px}.release-list article{display:grid;grid-template-columns:180px 1fr;gap:32px;padding:32px 0;border-top:1px solid var(--line);scroll-margin-top:24px}.release-list h2{font-size:1.2rem;margin:0 0 10px}.release-list time{font-size:.875rem;color:var(--muted)}.release-list .prose{margin:0;max-width:none}@media(max-width:600px){.release-list{padding-inline:20px}.release-list article{grid-template-columns:1fr;gap:15px}}</style>

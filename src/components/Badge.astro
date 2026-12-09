@@ -1,0 +1,37 @@
+---
+interface Props {
+  type?: 'added' | 'changed' | 'removed' | string;
+}
+
+const { type = 'added' } = Astro.props;
+---
+
+<span class:list={['badge', type]}><slot /></span>
+
+<style>
+  .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: var(--radius-pill);
+    margin: 2px 0 8px;
+  }
+
+  .added {
+    background: rgba(52, 168, 83, 0.12);
+    color: #1e7d43;
+  }
+
+  .changed {
+    background: rgba(254, 96, 25, 0.12);
+    color: var(--brand-deep);
+  }
+
+  .removed {
+    background: rgba(234, 67, 53, 0.12);
+    color: #b3261e;
+  }
+</style>

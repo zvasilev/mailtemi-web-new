@@ -1,0 +1,48 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const section = await getEntry('featureSections', `${lang}/contacts-files`);
+if (!section) throw new Error(`Missing Contacts/Files section content for ${lang}`);
+const entries = (await getCollection('features', ({ id, data }) =>
+  id.startsWith(`${lang}/`) && ['contacts', 'files'].includes(data.group) && !data.draft
+)).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const items = await Promise.all(entries.map(async entry => ({ ...entry, ...(await render(entry)) })));
+---
+
+{items.length > 0 && <section class="contacts-files-section" id="contacts-files" aria-labelledby="contacts-files-title">
+  <header><p class="eyebrow">{section.data.eyebrow}</p><h2 id="contacts-files-title">{section.data.title}</h2></header>
+  <div class="compact-tools">
+    {items.map(({ id, data, Content }) => <article class="compact-tool" id={id.split('/').pop()}>
+      <div class="tool-copy"><h3>{data.title}</h3><div class="tool-description"><Content /></div></div>
+      {data.screenshot && <figure class="tool-visual"><figcaption>{data.caption}</figcaption><div class="tool-device"><Image src={data.screenshot} alt={data.screenshotAlt} widths={[220, 360, 540]} sizes="(max-width: 600px) 34vw, 180px" format="webp" loading="lazy" /></div></figure>}
+    </article>)}
+  </div>
+</section>}
+
+<style>
+  .contacts-files-section { max-width: 1120px; margin: 0 auto; padding: 48px 44px 40px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+  .eyebrow { color: var(--muted); font-size: .7rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 12px; }
+  h2 { font-size: clamp(1.5rem, 3vw, 1.85rem); line-height: 1.2; font-weight: 600; letter-spacing: -.035em; margin: 0 0 27px; }
+  .compact-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+  .compact-tool { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-rows: minmax(0, 1fr); align-items: center; gap: 20px; height: 300px; padding: 0 24px; overflow: hidden; background: var(--soft); border-radius: 20px; scroll-margin-top: 24px; }
+  .tool-copy { min-width: 0; padding-block: 24px; align-self: center; }
+  h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.25; margin: 0 0 13px; }
+  .tool-description { font-size: .95rem; line-height: 1.7; color: var(--muted); }
+  .tool-description :global(p) { margin: 0; }
+  .tool-visual { margin: 23px 0 0; align-self: start; width: 100%; max-width: 180px; justify-self: end; }
+  .tool-visual figcaption { color: var(--muted); font-size: .7rem; margin-bottom: 10px; text-align: center; }
+  .tool-device { width: 100%; border: 4px solid #25262b; border-radius: 25px; overflow: hidden; background: #25262b; box-shadow: 0 10px 24px #21232a0d; }
+  .tool-device img { display: block; width: 100%; height: auto; }
+  @media(max-width:600px) {
+    .contacts-files-section { padding: 38px 20px 30px; }
+    .compact-tools { gap: 18px; }
+    .compact-tool { height: 285px; gap: 17px; padding-inline: 20px; }
+    .tool-description { font-size: .875rem; }
+    .tool-device { border-width: 3px; border-radius: 20px; }
+    .tool-visual { margin-top: 27px; }
+  }
+</style>

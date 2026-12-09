@@ -1,0 +1,13 @@
+---
+import {render} from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import {getPageEntry} from '../../lib/blog';
+import {localeStaticPaths,useTranslations} from '../../i18n/utils';
+export const getStaticPaths=localeStaticPaths;
+const {lang}=Astro.props; const t=useTranslations(lang);
+const terms=await getPageEntry('terms',lang), privacy=await getPageEntry('privacy',lang);
+if(!terms||!privacy)throw new Error('Legal documents missing');
+const {Content:Terms}=await render(terms),{Content:Privacy}=await render(privacy);
+---
+<Base title={t('legal.pageTitle')} lang={lang} path="legal"><header class="page-heading"><h1>{t('nav.legal')}</h1><nav><a href="#terms">{t('nav.terms')}</a> · <a href="#privacy">{t('nav.privacy')}</a></nav></header><div class="legal-content"><section id="terms"><h2>{terms.data.title}</h2><div class="prose"><Terms /></div></section><section id="privacy"><h2>{privacy.data.title}</h2><div class="prose"><Privacy /></div></section></div></Base>
+<style>.legal-content{padding:20px 44px 60px;max-width:900px;margin:auto}.legal-content section{scroll-margin-top:24px;padding-bottom:40px}.legal-content .prose{max-width:none;margin:0}.legal-content h2{font-size:1.8rem;margin-bottom:25px}@media(max-width:600px){.legal-content{padding-inline:20px}}</style>

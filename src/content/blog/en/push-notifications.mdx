@@ -1,0 +1,258 @@
+---
+title: Push Notifications
+subtitle: How mail arrives the moment it is sent, without anyone in the middle learning what arrived.
+image: "/images/posts/push-notifications.svg"
+author: Zhivko Vasilev
+date: 2026-08-23T05:00:00Z
+categories: ["JMAP", "Email", "Push"]
+featured: false
+draft: true
+---
+
+## Former status quo
+
+Push notifications were one of the main selling points of a proprietary protocol for an email
+service.
+
+Open protocols like IMAP have the feature too. It is called IDLE, and it works by holding a
+connection open to the server so the server can announce new mail the moment it arrives. It was
+built for a desktop email app, and the specification shows its age in a small, telling way: because
+a server may treat an idling client as inactive and log it off, [RFC 2177](https://www.rfc-editor.org/rfc/rfc2177)
+advises clients to tear the connection down and re-issue IDLE **at least every 29 minutes**.
+
+So it is not really a permanent connection. It is a connection you keep rebuilding forever. On a
+desktop that costs nothing. On a mobile device it drains the battery fast, because holding it open
+keeps the radio modem awake.
+
+The JMAP specification says the same thing in one line. It offers two ways to receive push, and of
+the one that holds a connection open it notes that this is "often not feasible on constrained
+platforms such as mobile devices."
+
+## JMAP Push
+
+JMAP modernises IMAP for the era of mobile devices, and part of that is JMAP Push. It democratises
+push: an independent email app can offer the same speed and the same features as a proprietary app
+on a proprietary protocol.
+
+And it does more than deliver a notification. It keeps privacy by not transferring email data at
+all — the design "sends minimal data over the push channel: just enough for the client to know
+whether it needs to resync."
+
+### Setting it up: the verification code
+
+The first thing a device does, when it wants push notifications, is advise the JMAP server — and
+that cannot be a bare request. The RFC is blunt about why: registering a URL makes the mail server
+start sending HTTP requests to a previously unknown endpoint, which "can be used as a vector for
+launching a denial-of-service attack." Anyone could aim a busy mailbox at somebody else's server.
+
+So the subscription is confirmed the long way round before it counts:
+
+```
+  (1)  app          -->  JMAP server    "send my notifications to this URL"
+  (2)  JMAP server  -->  push proxy     a PushVerification, to that URL
+  (3)  push proxy   -->  APNs / FCM     forwarded on toward the device
+  (4)  APNs / FCM   -->  app            arrives on the device
+  (5)  app          -->  JMAP server    the code, over the authenticated
+                                        session that created the subscription
+```
+
+Until step 5 lands, the server "MUST NOT make any further requests to the URL". The code has to
+carry enough entropy that it cannot be guessed, and the app has to return it over the same
+authenticated JMAP session that asked for the subscription in the first place. So the endpoint is
+proven to be real, and the app proving it is proven to be an app that could read the mailbox anyway.
+
+There is a wrinkle the specification calls out and every implementer meets: the verification push
+can arrive **before** the response to the request that created the subscription. The client has to
+handle the reply to a question it has not yet finished asking.
+
+### What travels afterwards
+
+Once verified, this is what happens each time something changes:
+
+```
+  mail server  -->  push proxy  -->  APNs / FCM  -->  app  -->  mail server
+   state token       cannot           cannot          wakes      asks what
+   changed           read it          read it                    changed
+```
+
+What the server sends is a **StateChange** object, and it is worth seeing exactly how little it
+contains:
+
+```json
+{
+  "@type": "StateChange",
+  "changed": {
+    "a3123": {
+      "Email": "d35ecb040aab",
+      "EmailDelivery": "428d565f2440"
+    }
+  }
+}
+```
+
+An account id, the kinds of data that changed, and an opaque state string for each. No sender, no
+subject, no message. The client compares those strings against what it last saw and fetches the
+difference itself, over its own connection. Because the state is a marker rather than a message, a
+dropped notification is harmless — the next one carries the same information, and the RFC says so
+outright.
+
+On top of that the payload is encrypted. The client generates a P-256 key pair and a random
+16-octet authentication secret, hands the public halves to the mail server at subscription time, and
+the server "MUST use them" to encrypt everything it sends. It is the same Web Push encryption
+browsers use, and the private key never leaves the device.
+
+So the push proxy cannot read what it carries — not as a matter of policy, but because no key on it
+could open the message.
+
+### How the proxy knows where to deliver
+
+A device id is used when the push registration is made, and that is what lets the push proxy
+transcribe the call to APNs or FCM.
+
+The Mailtemi push proxy is the smallest one we could write. It is Rust, and it is stateless: when
+the notification URL is registered with the JMAP server, everything needed for routing is encoded
+into the query of that URL. So when the JMAP server connects, the routing is already in the URL.
+Nothing is kept in a database or on disk — it is all fast, in-memory re-routing, and a service that
+writes nothing down has nothing to lose, leak, or look up later.
+
+This is not a trick we invented. It is the shape the specification itself illustrates — the example
+URL in RFC 8620 is:
+
+```
+https://example.com/push/?device=X8980fc&client=12c6d086
+```
+
+The privacy thinking runs through the rest of the spec too. The identifier a client uses for its own
+subscriptions "MUST NOT contain an unobfuscated device id", and when a subscription is destroyed the
+server "MUST securely erase the URL and encryption keys from memory and storage as soon as
+possible."
+
+One thing worth being straight about, because the specification is: encrypting the payload hides
+what was sent, not that something was sent. "Push message confidentiality does not ensure that the
+identity of who is communicating and when they are communicating is protected." The proxy cannot
+read your mail. It can see that a delivery happened.
+
+### VAPID: proving which server is sending
+
+Encryption settles what a notification says, not who may send one — the subscription URL is all it
+takes to POST to it. JMAP push is Web Push, so the answer is the web's: the mail server signs each
+notification, and the signature lets a push service "restrict the use of a push message subscription
+to a single application server".
+
+It was not planned. Stalwart added it during Mailtemi's implementation, so it was implemented in
+order to use it. The iOS and Android apps do not need it; the Linux implementation will.
+
+## The iOS notification extension
+
+Android push was straightforward. The app receives the payload, the app is summoned, it syncs if it
+has something to show, and it calls the needed Android APIs.
+
+iOS was extremely tricky.
+
+The extension seems to have been created for a much simpler use case. It is a separate process, it
+runs for a limited time within a limited memory budget, and it must always present a notification on
+the UI. That works very well for an app built around one particular service, where everything is
+under one entity's control.
+
+For email it is not that easy. Two separate processes — the app and the notification extension — use
+shared resources: the database and the credential keychain. All of it has to be synchronised
+perfectly. It does not help that it cannot be done on the simulator; real device tokens exist only on
+a real device.
+
+**1. Every notification has to be shown.** A StateChange says the Email or Mailbox state moved. That
+could be a message archived on another device. The app's internal state is synced either way, but
+the notification still has to be shown, and the best effort to silence the ones that turn out to be
+nothing does not work 100%.
+
+This is where **"Open Mail"** comes from. When the extension is woken it has a few seconds to reach
+the mail server and find out what actually changed. Usually that is enough and you get a real sender
+and a real subject. When it is not — a slow network, or a change that was not new mail — something
+still has to be shown, so it shows the only thing that is true at that moment. "New mail" would look
+better and would be a guess: the notification is encrypted, the proxy cannot read it, and the app ran
+out of time to find out. It arrives with no sound for the same reason.
+
+There is a special entitlement to make this right,
+[`com.apple.developer.usernotifications.filtering`](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering),
+which lets an extension show nothing at all. Apple refused to give me one.
+
+**2. OAuth RTR.** This cryptic thing is OAuth with Refresh Token Rotation, which invalidates both
+the refresh and the access token on a successful call. The app and the extension can be doing that
+at the same moment — the device wakes the extension, and it is time for a refresh. The second one to
+arrive presents a token invalidated a moment earlier, and the server revokes the family.
+
+Push is not a bystander in that. A subscription is tied to the credentials that created it, and for
+OAuth the server "SHOULD tie the push subscription to the validity of the refresh token" — so when
+the family is revoked, the server MUST destroy the subscription. You do not just get logged out. You
+stop receiving mail notifications, and re-registering is part of recovering.
+
+Preventing it requires an inter-process OAuth refresh plus a versioned credential keychain, to avoid
+unneeded explicit re-login. It took more than ten unit and integration tests, with the app and the
+extension stopped at explicit places, to be sure the refresh works and stays working.
+
+## What else: Microsoft Graph and Gmail
+
+MS Graph and Gmail push are also supported. Both are easier protocols, because each is linked to one
+service.
+
+The price lands on the proxy. Their notifications do not carry their own routing, so something in
+the middle has to keep a mapping to know which device a notification belongs to — and a mapping is a
+thing that can be lost, leaked, or asked for. JMAP needs none: the routing is in the URL the server
+was handed, which is exactly why the proxy can stay stateless.
+
+## Future: notifications that can name the sender
+
+Everything above rests on the push channel carrying no email data. That is what makes it private,
+and it is also precisely what produces "Open Mail" — and the IETF has written the problem down. From
+the introduction to `draft-ietf-jmap-emailpush`:
+
+> The client needs to make at least one HTTP request, and sometimes more, to resynchronise its
+> datastore before it can show a visible notification to the user. This can sometimes fail when
+> there is poor connectivity. In such circumstances, the client is only able to tell the user a new
+> message has arrived, not any of the details such as who sent it, or the subject.
+
+The extension fixes it in two parts. First, the subscription can carry a **filter**, so the device
+is only woken for mail it would actually announce — messages delivered to the inbox, say, rather
+than every delivery anywhere in the account. Second, the client names the **properties** it wants
+included:
+
+```json
+"properties": ["from", "subject", "id"]
+```
+
+after which a delivery arrives already carrying them:
+
+```json
+{
+  "@type": "EmailPush",
+  "accountId": "A1412",
+  "emails": [{
+    "from": [{ "name": "John Smith", "email": "john@example.com" }],
+    "subject": "Surprise birthday party for Jane tonight",
+    "id": "M699bb151ca4cbf1c24364a68"
+  }],
+  "state": "XH99813"
+}
+```
+
+No sync, no round trip, no race against a few seconds of runtime. That matters most on a watch,
+where waking a full mail client just to learn who wrote is the one cost you cannot pay.
+
+It is a genuine trade, and the draft is straight about it. Core JMAP push moves only state strings;
+an EmailPush object "contains sensitive user data". So encryption stops being optional — the client
+MUST supply keys and MUST ignore any push not encrypted with them. The same Web Push encryption from
+earlier is what makes carrying a subject line acceptable at all. Beyond that it is a matter of
+restraint: ask for the minimum the notification needs, because there is a size budget, and any
+property that will not fit is simply dropped.
+
+Stalwart implements the draft as of v0.16.16. Mailtemi does not, yet — the trickiness of the iOS
+extension took a lot of time, so I postponed it.
+
+---
+
+**References:** [RFC 8620 §7](https://www.rfc-editor.org/rfc/rfc8620#section-7) (JMAP push) ·
+[RFC 8030](https://www.rfc-editor.org/rfc/rfc8030) (Web Push) ·
+[RFC 8291](https://www.rfc-editor.org/rfc/rfc8291) (message encryption) ·
+[RFC 8292](https://www.rfc-editor.org/rfc/rfc8292) (VAPID) ·
+[RFC 2177](https://www.rfc-editor.org/rfc/rfc2177) (IMAP IDLE) ·
+[draft-ietf-jmap-emailpush](https://datatracker.ietf.org/doc/draft-ietf-jmap-emailpush/)
+(email delivery push)

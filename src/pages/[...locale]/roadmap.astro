@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { localeStaticPaths, useTranslations } from '../../i18n/utils';
+export const getStaticPaths = localeStaticPaths;
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const entries = (await getCollection('roadmap', ({ id, data }) => id.startsWith(`${lang}/`) && !data.draft)).sort((a,b) => a.data.order-b.data.order);
+const items = await Promise.all(entries.map(async entry => ({ ...entry, ...await render(entry) })));
+---
+<Base title={t('road.pageTitle')} lang={lang} path="roadmap">
+  <section class="roadmap-page">
+    <header class="roadmap-heading">
+      <p class="roadmap-eyebrow">{t('nav.roadmap')}</p>
+      <h1>{t('road.nextTitle')}<em>Mailtemi.</em></h1>
+      <p class="roadmap-lead">{t('road.nextLead')}</p>
+    </header>
+    <div class="roadmap-items">
+      {items.map(({ id, data, Content }, index) => <article class:list={['roadmap-item', { 'desktop-item': id.endsWith('/gtk') }]}>
+        <div class="roadmap-copy">
+          <span class="priority-number">{String(index + 1).padStart(2, '0')}</span>
+          <h2>{data.title}</h2>
+          <div class="roadmap-description"><Content /></div>
+        </div>
+        {id.endsWith('/gtk') && <figure class="desktop-preview">
+          <img src="/images/gtk/gtk-combined.png" alt={t('road.gtkPreviewAlt')} width="1284" height="587" loading="lazy" />
+          <figcaption>GTK · Mailtemi</figcaption>
+        </figure>}
+      </article>)}
+    </div>
+  </section>
+</Base>
+<style>
+  .roadmap-page { max-width:1120px; margin:auto; padding:68px 44px 80px; }
+  .roadmap-heading { max-width:720px; margin-bottom:42px; }
+  .roadmap-eyebrow { color:var(--muted); font-size:.75rem; font-weight:650; letter-spacing:.12em; text-transform:uppercase; margin:0 0 20px; }
+  h1 { font-size:clamp(2.6rem,5.1vw,3.8rem); line-height:1.08; font-weight:650; letter-spacing:-.055em; margin:0; }
+  h1 em { font-style:normal; color:var(--brand); }
+  .roadmap-lead { color:var(--muted); font-size:1.1rem; line-height:1.65; margin:22px 0 0; }
+  .roadmap-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+  .roadmap-item { padding:30px 32px 34px; background:var(--soft); border-radius:24px; min-width:0; }
+  .roadmap-item:first-child { background:#edf2fb; }
+  .desktop-item { grid-column:1 / -1; display:grid; grid-template-columns:.85fr 1.15fr; align-items:center; gap:36px; }
+  .priority-number { display:block; color:var(--brand); font-size:.8rem; font-weight:650; letter-spacing:.08em; margin-bottom:24px; }
+  h2 { font-size:clamp(1.5rem,2.6vw,2rem); line-height:1.2; letter-spacing:-.035em; font-weight:600; margin:0 0 16px; }
+  .roadmap-description { color:var(--muted); font-size:1rem; line-height:1.7; max-width:440px; }
+  .roadmap-description :global(p) { margin:0; }
+  .desktop-preview { margin:0; min-width:0; }
+  .desktop-preview img { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 12px 28px #21324a0d; }
+  .desktop-preview figcaption { color:var(--muted); text-align:center; font-size:.75rem; margin-top:12px; }
+  @media(max-width:700px) { .desktop-item { grid-template-columns:1fr; gap:26px; } .roadmap-item { padding:26px; } }
+  @media(max-width:600px) {
+    .roadmap-page { padding:48px 20px 60px; }
+    .roadmap-heading { margin-bottom:30px; }
+    .roadmap-items { grid-template-columns:1fr; gap:20px; }
+    .roadmap-item { padding:24px; }
+    .priority-number { margin-bottom:18px; }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+interface Props { name?: string; }
+const { name = 'check' } = Astro.props;
+const icons: Record<string, string> = {
+  check: '<path d="m5 12 4 4L19 6"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.8 2-1.7 0-.8-.5-1.2-.5-2 0-1 .8-1.8 2-1.8h1.7c1.8 0 3.3-1.4 3.3-3.2C20.5 7 16.7 3.5 12 3.5z"/><circle cx="8" cy="10" r=".7"/><circle cx="12" cy="7.5" r=".7"/><circle cx="16" cy="10" r=".7"/>',
+  users: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16.8 14.6c2.2.3 3.5 1.6 3.9 3.9"/>',
+  send: '<path d="M20.5 3.5 3.5 10.2l6.6 2.7 2.7 6.6 7.7-16z"/><path d="M10.1 12.9 20.5 3.5"/>',
+  shield: '<path d="M12 3.5 19 6v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-2.5z"/><path d="m9.2 11.8 2 2 3.6-3.9"/>',
+  folders: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M7 3h4l2 2h6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/><path d="M7 15h2m4 0h2m-8 3h2"/>',
+  files: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  repeat: '<path d="m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4m14-1v3a2 2 0 0 1-2 2H3"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13a2 2 0 0 0 4 0"/>',
+  move: '<path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/>',
+};
+---
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[name] ?? icons.check} />
+<style>svg { width: 22px; height: 22px; flex-shrink: 0; }</style>

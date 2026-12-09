@@ -1,0 +1,153 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import FeatureIcon from './FeatureIcon.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const section = await getEntry('featureSections', `${lang}/mail`);
+if (!section) throw new Error(`Missing Mail section content for ${lang}`);
+const overviewImage = section.data.screenshot;
+if (!overviewImage) throw new Error(`Missing Mail overview screenshot for ${lang}`);
+const { Content: Introduction } = await render(section);
+const entries = (await getCollection('features', ({ id, data }) =>
+  id.startsWith(`${lang}/`) && data.group === 'mail' && !data.draft
+)).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const rendered = await Promise.all(entries.map(async entry => ({ ...entry, ...(await render(entry)) })));
+const details = rendered.filter(entry => entry.data.layout === 'detail');
+const spotlights = rendered.filter(entry => entry.data.layout === 'spotlight');
+const contextFeatures = rendered.filter(entry => entry.data.layout === 'context');
+// Content image references resolve after schema validation, so check the
+// actual image dimensions here, once the metadata is available.
+for (const { id, data } of contextFeatures) {
+  for (const region of data.regions ?? []) {
+    if (region.x + region.width > data.screenshot!.width || region.y + region.height > data.screenshot!.height) {
+      throw new Error(`Crop region outside the screenshot in features/${id}.`);
+    }
+  }
+}
+---
+
+<section class="mail-section" id="mail" aria-labelledby="mail-title">
+  <header class="mail-section-heading">
+    <p class="eyebrow">{section.data.eyebrow}</p>
+    <h2 id="mail-title">{section.data.title}</h2>
+    <div class="section-introduction"><Introduction /></div>
+  </header>
+
+  <div class="mail-overview">
+    <figure class="inbox-visual">
+      <div class="inbox-phone">
+        <Image src={overviewImage} alt={section.data.screenshotAlt} widths={[280, 420, 560]} sizes="(max-width: 600px) 220px, 250px" format="webp" loading="lazy" />
+      </div>
+      <figcaption>{section.data.caption}</figcaption>
+    </figure>
+    <div class="mail-overview-copy">
+      <h3>{section.data.overviewTitle}</h3>
+      {details.length > 0 && <div class="mail-detail-grid">
+        {details.map(({ data, Content }) => <article class="mail-detail">
+          <span class="detail-icon"><FeatureIcon name={data.icon} /></span>
+          <div><h4>{data.title}</h4><div class="detail-body"><Content /></div></div>
+        </article>)}
+      </div>}
+    </div>
+  </div>
+
+  {contextFeatures.length > 0 && <section class="mail-context" id="mail-context" aria-labelledby="mail-context-title">
+    <header class="context-heading">
+      <h3 id="mail-context-title">{section.data.contextTitle}</h3>
+      <p>{section.data.contextDescription}</p>
+    </header>
+    <div class="context-grid">
+      {contextFeatures.map(({ data, Content }) => <article class="context-feature">
+        {data.screenshot && <figure class="context-visual" role="img" aria-label={data.screenshotAlt}>
+          {data.regions?.map((region) => <div class:list={['context-crop', { 'multiple-crops': data.regions!.length > 1 }]}
+            style={`aspect-ratio: ${region.width} / ${region.height}`}>
+            <Image src={data.screenshot!} alt="" aria-hidden="true" widths={[660, 990, 1320]} sizes="(max-width: 600px) 1000px, 1100px" format="webp" loading="lazy"
+              style={`width: ${data.screenshot!.width / region.width * 100}%; left: ${-region.x / region.width * 100}%; top: ${-region.y / region.height * 100}%`} />
+          </div>)}
+        </figure>}
+        <h4>{data.title}</h4>
+        <div class="context-body"><Content /></div>
+      </article>)}
+    </div>
+  </section>}
+
+  {spotlights.length > 0 && <div class="mail-highlights">
+    <h3>{section.data.highlightsTitle}</h3>
+    <div class="mail-spotlight-grid">
+      {spotlights.map(({ data, Content }) => <article class="mail-spotlight">
+        {data.screenshot && <figure class="spotlight-visual">
+          <Image src={data.screenshot} alt={data.screenshotAlt} widths={[360, 540, 720]} sizes="(max-width: 600px) 85vw, 320px" format="webp" loading="lazy" />
+        </figure>}
+        <h4>{data.title}</h4>
+        <div class="spotlight-body"><Content /></div>
+      </article>)}
+    </div>
+  </div>}
+</section>
+
+<style>
+  .mail-section { max-width: 1120px; margin: 0 auto; padding: 80px 44px; scroll-margin-top: 24px; }
+  .mail-section-heading { max-width: 670px; margin-bottom: 36px; }
+  .eyebrow { color: var(--muted); font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 15px; }
+  h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.12; font-weight: 650; letter-spacing: -.045em; margin: 0 0 17px; }
+  .section-introduction { color: var(--muted); font-size: 1.05rem; line-height: 1.7; max-width: 580px; }
+  .section-introduction :global(p) { margin: 0; }
+  .mail-overview { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: stretch; }
+  .inbox-visual { position: relative; margin: 0; min-height: 360px; border-radius: 24px; background: var(--soft); display: flex; justify-content: center; overflow: hidden; }
+  .inbox-phone { position: absolute; top: 24px; bottom: 64px; width: min(250px, 80%); border: 5px solid #25262b; border-bottom: 0; border-radius: 35px 35px 0 0; overflow: hidden; mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent); }
+  .inbox-phone img { display: block; width: 100%; height: auto; }
+  .inbox-phone::after { content: ''; position: absolute; inset: auto 0 0; height: 32px; backdrop-filter: blur(3px); background: linear-gradient(to bottom, transparent, var(--soft)); mask-image: linear-gradient(to bottom, transparent, black); pointer-events: none; }
+  .inbox-visual figcaption { position: absolute; bottom: 20px; inset-inline: 16px; text-align: center; color: var(--muted); font-size: .8rem; }
+  .mail-overview-copy { padding-block: 24px; }
+  .mail-overview-copy > h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 600; margin: 0 0 32px; max-width: 350px; }
+  .mail-detail-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+  .mail-detail { min-width: 0; display: flex; gap: 14px; }
+  .detail-icon { color: var(--brand); display: block; margin-top: 2px; }
+  .mail-detail h4 { margin: 0 0 8px; font-size: .95rem; line-height: 1.35; font-weight: 600; letter-spacing: -.02em; }
+  .detail-body { color: var(--muted); font-size: .875rem; line-height: 1.65; }
+  .detail-body :global(p), .spotlight-body :global(p) { margin: 0; }
+  .mail-context { margin-top: 52px; scroll-margin-top: 28px; }
+  .context-heading { max-width: 740px; margin-bottom: 25px; }
+  .context-heading h3 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25; font-weight: 600; letter-spacing: -.035em; }
+  .context-heading p { color: var(--muted); font-size: 1rem; line-height: 1.7; margin: 0; }
+  .context-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 27px; }
+  .context-visual { margin: 0 0 20px; min-height: 185px; padding: 20px 14px; display: flex; justify-content: center; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+  .context-crop { width: 128px; position: relative; overflow: hidden; flex: 0 1 auto; }
+  .context-crop.multiple-crops { width: 74px; }
+  .context-crop img { display: block; position: absolute; max-width: none; height: auto; }
+  .context-feature h4 { font-size: 1.1rem; line-height: 1.3; font-weight: 600; letter-spacing: -.025em; margin: 0 0 10px; }
+  .context-body { color: var(--muted); font-size: .95rem; line-height: 1.65; }
+  .context-body :global(p) { margin: 0; }
+  .mail-highlights { margin-top: 52px; }
+  .mail-highlights > h3 { margin: 0 0 25px; font-size: 1.5rem; font-weight: 600; letter-spacing: -.035em; }
+  .mail-spotlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 27px; }
+  .spotlight-visual { position: relative; margin: 0 auto 24px; width: 100%; max-width: 320px; aspect-ratio: 1320 / 1860; overflow: hidden; border: 4px solid #25262b; border-bottom: 0; border-radius: 28px 28px 0 0; background: white; mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent); }
+  .spotlight-visual img { display: block; width: 100%; height: auto; }
+  .spotlight-visual::after { content: ''; position: absolute; inset: auto 0 0; height: 32px; backdrop-filter: blur(3px); background: linear-gradient(to bottom, transparent, white); mask-image: linear-gradient(to bottom, transparent, black); pointer-events: none; }
+  .mail-spotlight h4 { font-size: 1.15rem; line-height: 1.25; letter-spacing: -.025em; font-weight: 600; margin: 0 0 10px; }
+  .spotlight-body { color: var(--muted); font-size: .95rem; line-height: 1.65; }
+  @media (max-width: 900px) {
+    .mail-overview { gap: 28px; grid-template-columns: .85fr 1.15fr; }
+    .mail-detail-grid { grid-template-columns: 1fr; gap: 20px; }
+    .mail-detail { display: flex; gap: 13px; }
+    .detail-icon { margin-top: 1px; }
+    .inbox-visual { padding-inline: 14px; }
+  }
+  @media (max-width: 600px) {
+    .mail-section { padding: 48px 20px; }
+    .mail-overview { grid-template-columns: 1fr; gap: 32px; }
+    .inbox-visual { min-height: 0; padding: 24px 20px 20px; display: flex; flex-direction: column; align-items: center; }
+    .inbox-phone { position: relative; inset: auto; width: 220px; aspect-ratio: 1320 / 1600; }
+    .inbox-visual figcaption { position: static; margin-top: 16px; }
+    .mail-overview-copy { padding-block: 0; }
+    .mail-detail-grid { gap: 23px; }
+    .mail-overview-copy > h3 { margin-bottom: 26px; }
+    .mail-detail h4 { font-size: 1rem; }
+    .detail-body { font-size: .95rem; }
+    .mail-spotlight-grid { gap: 30px; }
+    .context-grid { gap: 30px; }
+  }
+</style>

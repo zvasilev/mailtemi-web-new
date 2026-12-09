@@ -1,0 +1,188 @@
+---
+title: "Защо протоколът JMAP е по-бърз"
+subtitle: "JMAP обединява няколко операции в една заявка и намалява мрежовите обменяния при синхронизация спрямо IMAP. Кратки примери показват защо това прави пощата по-бърза и ефективна."
+image: "/images/posts/jmap-vs-imap.png"
+author: Zhivko Vasilev
+date: 2024-06-20T05:00:00Z
+categories: ["Tech"]
+featured: false
+draft: false
+---
+
+JMAP има много технически предимства за разработчиците, но тук ще разгледаме ползата за потребителите. Най-просто казано: синхронизира по-бързо!
+
+JMAP включва като задължителни всички възможности, които в IMAP са допълнителни разширения за ефективна синхронизация. Това осигурява по-бърза и лесна работа с поща. С примери за първоначална и повторна синхронизация ще видим защо разликата е значителна.
+
+Протоколът има много други големи и малки подобрения. За яснота тук ще се ограничим до тези два примера.
+
+### Първоначална синхронизация с IMAP
+
+IMAP изисква множество обменяния на заявки и отговори. Стъпките са:
+
+1. Установяване на връзка и вход.
+
+	``` sql
+	C: LOGIN username password
+	S: OK LOGIN completed
+	```
+
+2. Избор на папката „Входяща поща“ за синхронизация.
+
+	``` sql
+	C: SELECT INBOX
+	S: * FLAGS (\Answered \Flagged \Draft \Deleted \Seen)
+	S: * OK [PERMANENTFLAGS (\Answered \Flagged \Draft \Deleted \Seen \*)] Flags permitted.
+	S: * OK [UIDVALIDITY 3857529045] UIDs valid.
+	S: * 1134 EXISTS
+	S: * 1 RECENT
+	S: * OK [UIDNEXT 4392] Predicted next UID.
+	S: * OK [HIGHESTMODSEQ 887] Highest MODSEQ value.
+	S: S: * OK [UIDVALIDITY 3857529045] UIDs valid.
+	S: SELECT completed.
+	```
+
+3. Изтегляне на заглавните данни на писмата.
+
+	``` sql
+	C: FETCH 1:10 (ENVELOPE)
+	S: * 1 FETCH (ENVELOPE ("Tue, 1 Jan 2024 12:00:00 +0000" "Subject 1" (("Sender 1" NIL "sender1@example.com")) NIL NIL NIL NIL NIL))
+	S: * 2 FETCH (ENVELOPE ("Wed, 2 Jan 2024 12:00:00 +0000" "Subject 2" (("Sender 2" NIL "sender2@example.com")) NIL NIL NIL NIL NIL))
+	...
+	```
+
+Това се **повтаря** за другите две папки — Drafts и SubFolderA — с поне две заявки за всяка. При три папки в примера са необходими минимум **7 мрежови обмена**.
+
+4. Допълнителни заявки.
+
+В зависимост от сървъра може да има още извиквания. Например клиентът включва разширения с ENABLE:
+
+- UTF8=ACCEPT позволява UTF-8 в имената на папките и заглавните полета.
+- CONDSTORE позволява на сървъра да пази информация за промени в състоянието на писмата.
+
+	``` sql
+	C: A001 ENABLE UTF8=ACCEPT CONDSTORE
+	S: A001 OK [CAPABILITY IMAP4rev1 ENABLE UTF8=ACCEPT CONDSTORE] ENABLED
+	```
+
+### Първоначална синхронизация с JMAP
+
+JMAP обединява няколко операции в една заявка и затова изисква по-малко мрежови обменяния.
+
+1. Синхронизацията се прави с едно извикване. Входът също е част от него, защото се обработва в HTTP заглавното поле.
+
+Заявка:
+
+	``` json
+	{
+	  "methodCalls": [
+		["Mailbox/get", {"accountId": "h", "ids": ["i", "a"], "properties": ["name", "parentId", "role", "myRights", "totalEmails"]}, "78c5e0a50"],
+		["Email/query", {"accountId": "h", "calculateTotal": true, "collapseThreads": false, "filter": {"conditions": [{"inMailbox": "a"}, {"inMailbox": "b"}, {"inMailbox": "c"}, {"inMailbox": "e"}, {"inMailbox": "f"}, {"inMailbox": "g"}, {"inMailbox": "h"}, {"inMailbox": "i"}], "operator": "OR"}, "limit": 2, "position": 0, "sort": [{"isAscending": false, "property": "receivedAt"}]}, "78c5e0a51"],
+		["Email/get", {"#ids": {"name": "Email/query", "path": "/ids", "resultOf": "78c5e0a51"}, "accountId": "h", "bodyProperties": ["partId", "blobId", "size", "name", "type", "disposition", "cid", "header:Content-Type"], "properties": ["threadId", "receivedAt", "keywords", "mailboxIds", "hasAttachment", "preview"]}, "78c5e0a52"]
+	  ],
+	  "using": ["urn:ietf:params:jmap:mail"]
+	}
+
+	```
+
+Отговор:
+
+	``` json
+	{
+	  "methodResponses": [
+		["Mailbox/get", {"accountId": "h", "state": "s9kqib2xlstd2eaq", "list": [{"name": "folder_123", "parentId": null, "role": null, "myRights": {"mayReadItems": true, "mayAddItems": true, "mayRemoveItems": true, "maySetSeen": true, "maySetKeywords": true, "mayCreateChild": true, "mayRename": true, "mayDelete": true, "maySubmit": true}, "totalEmails": 1, "id": "i"}, {"name": "Inbox", "parentId": null, "role": "inbox", "myRights": {"mayReadItems": true, "mayAddItems": true, "mayRemoveItems": true, "maySetSeen": true, "maySetKeywords": true, "mayCreateChild": true, "mayRename": true, "mayDelete": true, "maySubmit": true}, "totalEmails": 0, "id": "a"}], "notFound": []}, "78c5e0a50"],
+		["Email/query", {"accountId": "h", "queryState": "s9kqib2xlstd2eaq", "canCalculateChanges": true, "position": 0, "ids": ["c", "eaaaaab"], "total": 3, "limit": 2}, "78c5e0a51"],
+		["Email/get", {"accountId": "h", "state": "s9kqib2xlstd2eaq", "list": [{"threadId": "a", "receivedAt": "2024-06-20T06:37:36Z", "keywords": {}, "mailboxIds": {"i": true}, "hasAttachment": false, "preview": "message 1 body reply\n", "headers": [{"name": "Message-ID", "value": " <msg11@guid1>"}, {"name": "From", "value": " from1 <from1@server.example.int>"}, {"name": "To", "value": " zhivko@mailtemi.com"}, {"name": "Cc", "value": " user_1@mailtemi.com"}, {"name": "Subject", "value": " Re:message 1"}, {"name": "Date", "value": " Thu, 11 May 2018 10:11:45 +0000"}, {"name": "MIME-Version", "value": " 1.0"}, {"name": "In-Reply-To", "value": " <msg10@guid1>"}, {"name": "Content-Type", "value": " text/plain"}, {"name": "Content-Transfer-Encoding", "value": " quoted-printable"}], "id": "c"}, {"threadId": "b", "receivedAt": "2024-06-20T06:37:35Z", "keywords": {}, "mailboxIds": {"g": true}, "hasAttachment": false, "preview": "message 2 body\n", "headers": [{"name": "From", "value": " from2 <from2@server.example.int>"}, {"name": "To", "value": " zhivko@mailtemi.com"}, {"name": "Subject", "value": " message 2"}, {"name": "Date", "value": " Thu, 10 May 2018 18:11:45 +0000"}, {"name": "MIME-Version", "value": " 1.0"}, {"name": "Content-Type", "value": " text/plain"}, {"name": "Content-Transfer-Encoding", "value": " quoted-printable"}], "id": "eaaaaab"}], "notFound": []}, "78c5e0a52"]
+	  ],
+	  "sessionState": "3e25b2a0"
+	}
+
+	```
+
+С една JMAP заявка можем да:
+
+- Изтеглим списъка с папки.
+- Заявим писмата във входящата кутия.
+- Получим подробностите за писмата от резултата.
+
+Вместо 7 мрежови обмена като в IMAP примера, същата работа се извършва с **един**.
+
+### Повторна синхронизация с IMAP и CONDSTORE/QRESYNC
+
+С разширенията CONDSTORE и QRESYNC IMAP синхронизира повторно по-ефективно от стандартния IMAP.
+
+При повторно свързване клиентът може да изпрати SELECT с CONDSTORE. Командата избира пощенската кутия и изисква обновяванията след определена MODSEQ стойност.
+
+1. Клиентът заявява повторна синхронизация.
+
+	``` sql
+	C: SELECT INBOX (CONDSTORE)
+	S: * FLAGS (\Answered \Flagged \Draft \Deleted \Seen)
+	S: * OK [PERMANENTFLAGS (\Answered \Flagged \Draft \Deleted \Seen \*)] Flags permitted.
+	S: * 1134 EXISTS
+	S: * 1 RECENT
+	S: * OK [UIDNEXT 4392] Predicted next UID.
+	S: * OK [HIGHESTMODSEQ 887] Highest MODSEQ value.
+	S: S: * OK [UIDVALIDITY 3857529045] UIDs valid.
+	S: SELECT completed.
+	```
+
+Макар подходът да е ефективен, той отново се **повтаря за всяка папка**. Разширенията се включват и с отделна ENABLE команда. JMAP може да обедини сходната работа в едно извикване и да намали мрежовите разходи.
+
+2. Клиентът проверява за промени.
+
+Ако сървърът не поддържа CONDSTORE, клиентът заявява `(FLAGS UID)` на части, от най-новите към по-старите писма. Липсващ от сървърния отговор запис в локалния кеш се счита за изтрит. При различни флагове, например прочетено или непрочетено, състоянието се обновява.
+
+### Повторна синхронизация с JMAP
+
+Папки и писма могат да се синхронизират повторно с една мрежова заявка, която обединява няколко операции.
+
+1. Пример за повторна синхронизация.
+
+Заявка:
+
+	``` json
+		{
+		  "methodCalls": [
+			["Mailbox/changes", {"accountId": "h", "maxChanges": 2, "sinceState": "s9kqib2xlstd2eaq"}, "84bd251c14"],
+			["Mailbox/get", {"#ids": {"name": "Mailbox/changes", "path": "/updated", "resultOf": "84bd251c14"}, "accountId": "h"}, "84bd251c15"],
+			["Email/changes", {"accountId": "h", "maxChanges": 2, "sinceState": "s9kqib2xlstd2eaq"}, "84bd251c16"],
+			["Email/get", {"#ids": {"name": "Email/changes", "path": "/updated", "resultOf": "84bd251c16"}, "accountId": "h", "bodyProperties": ["partId", "blobId", "size", "name", "type", "disposition", "cid", "header:Content-Type"], "properties": ["threadId", "receivedAt", "keywords", "mailboxIds", "hasAttachment", "preview"]}, "84bd251c17"],
+			["Email/get", {"#ids": {"name": "Email/changes", "path": "/created", "resultOf": "84bd251c16"}, "accountId": "h", "bodyProperties": ["partId", "blobId", "size", "name", "type", "disposition", "cid", "header:Content-Type"], "properties": ["threadId", "receivedAt", "keywords", "mailboxIds", "hasAttachment", "preview"]}, "84bd251c18"]
+		  ],
+		  "using": ["urn:ietf:params:jmap:mail"]}
+	```
+
+Отговор:
+
+	``` json
+	{
+	  "methodResponses": [
+		["Mailbox/changes", {"accountId": "h", "oldState": "s9kqib2xlstd2eaq", "newState": "su7qibhozwhdmeaq", "hasMoreChanges": false, "created": [], "updated": ["f"], "destroyed": [], "updatedProperties": ["totalEmails", "unreadEmails", "totalThreads", "unreadThreads"]}, "84bd251c14"],
+		["Mailbox/get", {"accountId": "h", "state": "su7qibhozwhdmeaq", "list": [{"id": "f", "name": "fld1", "parentId": null, "role": null, "sortOrder": 0, "isSubscribed": false, "totalEmails": 2, "unreadEmails": 2, "totalThreads": 2, "unreadThreads": 2, "myRights": {"mayReadItems": true, "mayAddItems": true, "mayRemoveItems": true, "maySetSeen": true, "maySetKeywords": true, "mayCreateChild": true, "mayRename": true, "mayDelete": true, "maySubmit": true}}], "notFound": []}, "84bd251c15"],
+		["Email/changes", {"accountId": "h", "oldState": "s9kqib2xlstd2eaq", "newState": "su7qibhozwhdmeaq", "hasMoreChanges": false, "created": ["eaaaaab"], "updated": [], "destroyed": []}, "84bd251c16"],
+		["Email/get", {"accountId": "h", "state": "su7qibhozwhdmeaq", "list": [], "notFound": []}, "84bd251c17"],
+		["Email/get", {"accountId": "h", "state": "su7qibhozwhdmeaq", "list": [{"threadId": "b", "receivedAt": "2024-06-20T06:10:31Z", "keywords": {}, "mailboxIds": {"f": true}, "hasAttachment": false, "preview": "message 1 body"}], "notFound": []}, "84bd251c18"]
+	  ],
+	  "sessionState": "3e25b2a0"}
+
+	```
+
+Примерът показва как промените в папките и писмата се обработват с едно извикване. Основните моменти са:
+
+- **Обединени операции:** `resultOf` препраща към резултати от предишни операции в същата заявка.
+- **Управление на състоянието:** `oldState` и `newState` запазват непрекъснатостта на синхронизацията, а последното състояние се пази за следващите заявки.
+
+### Още предимства на JMAP
+
+Освен бързината и ефективната синхронизация JMAP подобрява управлението на пощата и по други начини:
+
+1. **Неизменяеми идентификатори.** Всяко писмо получава уникален постоянен идентификатор. Това опростява управлението и синхронизацията спрямо променящите се IMAP идентификатори.
+2. **Ефективна работа с прикачени файлове.** Клиентът може да качи отделно само прикачените файлове на черновата, вместо да изпраща цялото писмо отново. Това пести трафик, особено при големи файлове.
+3. **Вградени push известия.** Спецификацията включва известия за нова поща и промени в реално време. IMAP няма такава възможност и услугите използват собствени API, например Gmail Push Notifications API.
+4. **Единен достъп до данни.** JMAP обработва поща, контакти и календари чрез един протокол. Това опростява клиентските приложения и дава последователен интерфейс за различните данни. Към момента на писане JMAP Contacts и Calendaring все още са проекти на RFC.
+
+### Заключение
+
+Свързването на операции в една заявка, ефективните промени на състоянието, постоянните идентификатори и надеждната синхронизация на чернови правят JMAP значително по-бърз от IMAP.
+
+По-малкият брой мрежови обменяния ускорява синхронизацията и дава по-бърз и надежден достъп до пощата. Въпреки все още ограниченото разпространение бъдещето изглежда обещаващо, защото повече доставчици и приложения възприемат JMAP заради добрата производителност и удобния за разработка дизайн.

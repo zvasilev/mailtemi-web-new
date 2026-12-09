@@ -1,0 +1,13 @@
+---
+import {getCollection,render} from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import {localeStaticPaths,useTranslations} from '../../i18n/utils';
+export const getStaticPaths=localeStaticPaths;
+const {lang}=Astro.props;
+const t=useTranslations(lang);
+const labels={mail:t('area.mail'),calendar:t('area.calendar'),contacts:t('area.contacts'),files:t('area.files'),connections:t('area.connections')};
+const entries=(await getCollection('features',({id,data})=>id.startsWith(`${lang}/`)&&!data.draft)).sort((a,b)=>a.data.order-b.data.order||a.id.localeCompare(b.id));
+const items=await Promise.all(entries.map(async e=>({...e,...await render(e)})));
+---
+<Base title={t('feat.pageTitle')} lang={lang} path="features"><header class="page-heading"><h1>{t('feat.catalogueTitle')}</h1></header><div class="catalogue">{Object.entries(labels).map(([group,label])=><section id={group}><h2>{label}</h2><div class="feature-items">{items.filter(e=>e.data.group===group).map(({data,Content})=><article><h3>{data.title}</h3><div><Content /></div></article>)}</div></section>)}</div></Base>
+<style>.catalogue{padding:0 44px 60px}.catalogue section{padding:28px 0;border-top:1px solid var(--line)}.catalogue h2{font-size:1.7rem;margin:0 0 25px}.feature-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}.feature-items h3{font-size:1.1rem;margin:0 0 10px}.feature-items article div{font-size:.95rem;color:var(--muted);line-height:1.7}.feature-items :global(p){margin:0}@media(max-width:600px){.catalogue{padding-inline:20px}}</style>

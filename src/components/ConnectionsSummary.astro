@@ -1,0 +1,38 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const section = await getEntry('featureSections', `${lang}/connections`);
+if (!section) throw new Error(`Missing Connections section content for ${lang}`);
+const { Content: Introduction } = await render(section);
+const entries = (await getCollection('features', ({ id, data }) =>
+  id.startsWith(`${lang}/`) && data.group === 'connections' && !data.draft
+)).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const items = await Promise.all(entries.map(async entry => ({ ...entry, ...(await render(entry)) })));
+---
+
+{items.length > 0 && <section class="connections-section" id="connections" aria-labelledby="connections-title">
+  <header><h2 id="connections-title">{section.data.title}</h2><div class="connections-introduction"><Introduction /></div></header>
+  <dl class="connections-list">
+    {items.map(({ data, Content }) => <div class="connection"><dt>{data.title}</dt><dd><Content /></dd></div>)}
+  </dl>
+</section>}
+
+<style>
+  .connections-section { margin: 0 44px; padding: 32px 0 45px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+  h2 { margin: 0 0 10px; font-size: 1.4rem; line-height: 1.3; font-weight: 600; letter-spacing: -.03em; }
+  .connections-introduction { color: var(--muted); font-size: .875rem; line-height: 1.7; }
+  .connections-introduction :global(p) { margin: 0; }
+  .connections-list { margin: 25px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 24px; }
+  dt { font-size: .9rem; font-weight: 600; margin-bottom: 7px; }
+  dd { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.65; }
+  dd :global(p) { margin: 0; }
+  @media(max-width:600px) {
+    .connections-section { margin-inline: 20px; padding: 28px 0 35px; }
+    .connections-list { grid-template-columns: 1fr; gap: 18px; }
+    .connection { display: grid; grid-template-columns: 112px 1fr; gap: 13px; align-items: baseline; }
+    dt { margin-bottom: 0; }
+  }
+</style>

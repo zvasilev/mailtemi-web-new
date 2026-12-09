@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import BlogEditor from '../../../components/BlogEditor.astro';
+import { getPostsForLang, getDraftPosts, entrySlug, dateFmtFor, slugifyCategory, categoryLabel } from '../../../lib/blog';
+import { locales, localeParam, localePath, useTranslations } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    for (const post of [...await getPostsForLang(lang), ...await getDraftPosts(lang)]) {
+      // The locale already lives in [...locale], so `single` is the bare slug
+      // and never contains a slash.
+      paths.push({
+        params: { locale: localeParam(lang), single: entrySlug(post.id) },
+        props: { post, lang },
+      });
+    }
+  }
+  return paths;
+}
+
+const { post, lang } = Astro.props;
+const { Content } = await render(post);
+
+const slug = entrySlug(post.id);
+const dateFmt = dateFmtFor(lang);
+const t = useTranslations(lang);
+const href = (p: string) => localePath(lang, p);
+---
+
+<Base title={`${post.data.title} — ${t('blog.brand')}`} description={post.data.subtitle} ogType="article" lang={lang} path={`blog/${slug}`} noindex={Boolean(post.data.draft)}>
+  <article class="section post-page">
+    <div class="wrap">
+      <header class="post-head" data-reveal>
+        {import.meta.env.DEV && <BlogEditor slug={slug} lang={lang} />}
+        {post.data.draft && <p class="draft-notice"><strong>{t('post.draft')}</strong> · {t('post.draftNotice')}</p>}
+        <a class="back" href={href('blog')}>{t('post.allPosts')}</a>
+        <div class="meta">
+          {post.data.date && (
+            <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
+          )}
+          {post.data.author && <span class="author">{t('post.by')} {post.data.author}</span>}
+        </div>
+        <h1>{post.data.title}</h1>
+        {post.data.subtitle && <p class="deck">{post.data.subtitle}</p>}
+        <div class="cat-chips">
+          {post.data.categories.map((cat) => (
+            post.data.draft
+              ? <span class="cat-chip">{categoryLabel(cat, lang)}</span>
+              : <a class="cat-chip" href={href(`categories/${slugifyCategory(cat)}`)}>{categoryLabel(cat, lang)}</a>
+          ))}
+        </div>
+      </header>
+
+      {post.data.image && (
+        <img class="post-hero card" src={post.data.image} alt={post.data.imageAlt ?? post.data.title} width="880" data-reveal />
+      )}
+
+      {post.data.machineTranslated && (
+        <p class="mt-notice" data-reveal>{t('post.machineTranslated')}</p>
+      )}
+
+      <div class="prose" data-reveal style="--reveal-delay: 120ms">
+        <Content />
+      </div>
+
+      <footer class="post-foot" data-reveal>
+        <a class="btn btn-ghost" href={href('blog')}>{t('post.allPosts')}</a>
+        <a class="btn btn-primary" href={href('')}>{t('post.about')}</a>
+      </footer>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .draft-notice { padding: 12px 16px; border-radius: 10px; background: var(--peach); color: var(--brand); font-size: .9rem; margin-bottom: 24px; }
+  .post-head {
+    max-width: 42rem;
+    margin: 0 auto 32px;
+  }
+
+  .back {
+    display: inline-block;
+    font-size: 0.92rem;
+    font-weight: 500;
+    margin-bottom: 26px;
+  }
+
+  .meta {
+    display: flex;
+    gap: 12px;
+    color: var(--ink-3);
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+  }
+
+  .post-head h1 {
+    font-size: clamp(2rem, 4.5vw, 2.9rem);
+    margin-bottom: 14px;
+  }
+
+  .deck {
+    font-size: 1.15rem;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .post-hero {
+    display: block;
+    max-width: 46rem;
+    width: 100%;
+    margin: 0 auto 40px;
+    border-radius: var(--radius-lg);
+    height: auto;
+    padding: clamp(12px, 2vw, 24px);
+  }
+
+  .mt-notice {
+    max-width: 42rem;
+    margin: 0 auto 28px;
+    padding: 10px 16px;
+    border-left: 3px solid var(--brand);
+    background: var(--surface-2);
+    border-radius: 0 8px 8px 0;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+
+  .post-foot {
+    max-width: 42rem;
+    margin: 56px auto 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>

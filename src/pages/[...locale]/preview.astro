@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import HomePage from '../../components/HomePage.astro';
+import { localeStaticPaths, useTranslations } from '../../i18n/utils';
+export const getStaticPaths = localeStaticPaths;
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<Base title={t('home.nativeTitle')} lang={lang} path="preview" noindex={true}><HomePage lang={lang} /></Base>

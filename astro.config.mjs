@@ -1,77 +1,26 @@
-import mdx from "@astrojs/mdx";
-import react from "@astrojs/react";
-import sitemap from "@astrojs/sitemap";
-import tailwind from "@astrojs/tailwind";
-import AutoImport from "astro-auto-import";
-import { defineConfig } from "astro/config";
-import remarkCollapse from "remark-collapse";
-import remarkToc from "remark-toc";
-import config from "./src/config/config.json";
-import icon from 'astro-icon';
+// @ts-check
+import { defineConfig } from 'astro/config';
+
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import blogEditor from './integrations/blog-editor.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-  site: "http://mailtemi.com",
-  image: {
-    service: {
-      entrypoint: "astro/assets/services/sharp",
-    },
+  site: 'https://mailtemi.com',
+  redirects: { '/404': '/404.html' },
+  i18n: {
+    locales: ['en', 'bg'],
+    defaultLocale: 'en',
+    // English keeps its existing unprefixed URLs; Bulgarian lives under /bg.
+    routing: { prefixDefaultLocale: false },
   },
   integrations: [
-    react(),
-    sitemap(),
-    tailwind({
-      config: {
-        applyBaseStyles: false,
-      },
-    }),
-    AutoImport({
-      imports: [
-        "@/shortcodes/Button",
-        "@/shortcodes/Accordion",
-        "@/shortcodes/Notice",
-        "@/shortcodes/Video",
-        "@/shortcodes/Youtube",
-        "@/shortcodes/Blockquote",
-        "@/shortcodes/Badge",
-        "@/shortcodes/ContentBlock",
-        "@/shortcodes/Changelog",
-        "@/shortcodes/Tab",
-        "@/shortcodes/Tabs",
-      ],
-    }),
+    blogEditor(),
     mdx(),
-    icon({
-      include: {
-        tabler: ['*'],
-        'flat-color-icons': [
-          'template',
-          'gallery',
-          'approval',
-          'document',
-          'advertising',
-          'currency-exchange',
-          'voice-presentation',
-          'business-contact',
-          'database',
-        ],
-      },
+    sitemap({
+      filter: (page) => !/\/preview\/?$/.test(new URL(page).pathname),
+      i18n: { defaultLocale: 'en', locales: { en: 'en', bg: 'bg' } },
     }),
   ],
-  markdown: {
-    remarkPlugins: [
-      remarkToc,
-      [
-        remarkCollapse,
-        {
-          test: "Table of contents",
-        },
-      ],
-    ],
-    shikiConfig: {
-      theme: "one-dark-pro",
-      wrap: false,
-    },
-    extendDefaultPlugins: true,
-  },
 });
