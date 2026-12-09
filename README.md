@@ -102,17 +102,17 @@ and set `draft: false`. Published entries require a date and sort newest first
 at `/changelog`, with links such as `/changelog#v3.2.7`. Bulgarian translations
 live in `src/content/releases/bg/` with English fallback.
 
-The complete old timeline has been migrated. App-repository notes for 3.3.2,
-3.3.3 and 4.0.1 are imported as drafts because their release dates were not
-recorded. Confirm publication and fill in their dates before publishing them.
+The complete old timeline has been migrated. App-repository notes for 3.3.2
+and 3.3.3 remain drafts until their release dates are confirmed. Version 4.0.1
+is published in the changelog with its App Store release date, 2026-12-09.
 
 ## Roadmap
 
 Edit `src/content/roadmap/en/*.md` and their Bulgarian equivalents. There are
-three feature items: Calendar Free/Busy, platform integration and GTK desktop.
+five feature items: Calendar Free/Busy, platform integration, better search,
+full offline mode and desktop apps.
 Change title, order, body or draft visibility to update the priorities.
-`templates/roadmap.md` is an example. The retained visual anchor is
-`public/images/gtk/gtk-combined.png`. Shipped features are presented on the
+`templates/roadmap.md` is an example. Shipped features are presented on the
 homepage, not as roadmap promises.
 
 ## Terms and Privacy

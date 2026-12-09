@@ -1,6 +1,6 @@
 ---
 title: Mailtemi on desktop
-order: 2
+order: 4
 ---
 
-Bring mail and contacts to the desktop with a native GTK app. The desktop interface is taking shape alongside the mobile experience.
+Bring Mailtemi to Linux with GTK and to macOS with Mac Catalyst. A native Windows app using WinUI via Reactor is also under consideration.
