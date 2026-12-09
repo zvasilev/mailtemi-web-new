@@ -3,43 +3,36 @@ title: "FAQs"
 draft: false
 ---
 
-1. ###### Why are there no push notifications?
-    Push notifications will be available only for protocols that support this feature by design, such as JMAP, MSGraph, and the Gmail API.
-    IMAP does not have a secure standard for push notifications.
-    Implementing this would require access to the user's password, which is not acceptable and will not be supported by Mailtemi.
+### What is Mailtemi?
 
-2. ###### Monetization
-    The goal is to build a free and fast email app.
-    However, features like push notifications, which require a proxy service and incur traffic costs, will require a subscription.
-	
-3. ###### Email Synchronization
-   The iOS app prioritizes downloading the emails users are most likely to read. This includes:
-   - Unread emails
-   - Non-marketing/forum emails
-   - Emails with smaller body sizes
-   This prioritization allows users to see the content they care about as quickly as possible. When a user clicks to view an email, the app refreshes and updates priorities to display the most relevant content.
-  
-4. ###### Re-Synchronization
-	How does resynchronization of email flags and deletions work?
-	Mailtemi keeps email flags and deletions up-to-date under specific conditions:
-   - Every 10 minutes when Mailtemi is active
-   - Manual refresh through "Pull to refresh" for an explicit update
-   Still the speed of resynchronization vary by email provider :(
-   - JMAP: Offers more efficient synchronization with dedicated methods for querying specific email state changes.
-   - IMAP: Requires multiple queries from the latest to the earliest UID in the cache, which can result in longer sync times, especially if there are large ID gaps due to copy/move operations.
+Mailtemi is a native app for iOS and Android that brings mail, calendars, contacts and files together. It connects to your existing accounts.
 
-3. ###### How are credentials stored?
-    Mailtemi follows the best practices of Apple Keychain services to ensure your credentials are stored securely. 
-    During setup, account details, app passwords, API tokens, etc., are securely saved via Apple Keychain services. 
-    You can read more about it [here](https://developer.apple.com/documentation/security/keychain_services).
+### Which accounts and services does it support?
 
-4. ###### My mail service is not listed in "Add Account" in the app.
-    Many email service providers offer "App passwords" or "API tokens" that you can generate specifically for Mailtemi.
-    This authentication mode("App passwords" or "API tokens") is supported for JMAP/IMAP protocols.
+Mailtemi supports JMAP and IMAP for mail, plus Microsoft Graph for Microsoft mail and contacts. Calendars connect through JMAP and CalDAV. Contacts also support CardDAV and Google People.
 
-5. ###### What protocols are supported?
-    Mailtemi supports JMAP, IMAP, MSGraph, CarDAV, and Google People protocols.
-    Currently, these protocols are used for email synchronization and enhancing emails with the correct avatar and display name.
+File browsing, uploads and downloads require a server that supports JMAP file storage. Available features depend on your provider.
 
-6. ###### How do I contact support?
-   Please email support@mailtemi.com to get in touch.
+### Does Mailtemi support push notifications?
+
+Yes, for JMAP accounts whose servers support push notifications. The notification relay carries a wake-up signal; your device retrieves the mail directly from your server.
+
+Push availability depends on the account’s protocol and provider.
+
+### My provider is not listed. Can I still use it?
+
+Your provider may work if it supports JMAP or IMAP. Some providers require an app-specific password or API token instead of your normal account password.
+
+### Can I use Mailtemi offline?
+
+Downloaded messages can be read offline. Full offline mode—downloading your entire email archive and searching it locally—is planned.
+
+### How will Mailtemi be funded?
+
+The aim is to keep Mailtemi’s core features free. Optional paid features may focus on advanced privacy and security, including encryption support and on-device key management.
+
+Support for compatible servers that store mail encrypted is one direction being explored. The features and pricing have not yet been decided.
+
+### How can I get help or suggest a feature?
+
+Email [support@mailtemi.com](mailto:support@mailtemi.com). For account problems, include your platform, Mailtemi version and provider. Never send your password or authentication tokens.
