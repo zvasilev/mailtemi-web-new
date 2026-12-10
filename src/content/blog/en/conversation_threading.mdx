@@ -1,91 +1,53 @@
 ---
 title: "Consistent Conversations"
-subtitle: Threading That Works Across Protocols
-image: "/images/posts/email-threading-traditional.svg"
+subtitle: Why Mailtemi keeps its own view of a conversation.
+image: "/images/posts/conversation-context.webp"
+imageAlt: Mailtemi inbox rows showing a calendar invitation and a group conversation with overlapping avatars.
 author: Zhivko Vasilev
-date: 2026-07-18T05:00:00Z
-categories: ["JMAP", "IMAP", "Email", "MSGraph"]
+date: 2026-12-10
+categories: ["Email"]
 featured: false
-draft: true
+draft: false
 ---
 
-The next Mailtemi release improves how conversations are displayed and threaded.
+An email conversation continues while a reply is being written, while a message waits in the Outbox, and while the connection is unavailable. The app needs to understand all of those moments.
 
-At first glance, the changes look modest. The email list now shows participant names in a more consistent format, and drafts appear in context rather than hidden away. But under the hood, this release tackles one of the harder problems in multi-protocol email clients: making conversations behave consistently regardless of how the server handles threading.
+Mailtemi has to make those moments understandable across accounts with different server capabilities. It also has a long-term goal: a complete email archive on the device, with local search and a conversation view that can stand on its own. The recent changes to the inbox are one visible step along that path.
 
-## A brief history of email threading
+## Keeping the context nearby
 
-Email threading has been a problem for over forty years.
+A reply already belongs to a conversation before it reaches a server. Saving it as a draft should preserve the connection to the message being answered. Sending it adds another state; a failure adds information that also belongs in that context.
 
-The original email format standard, RFC 822, was published in 1982. It defined headers like `Message-ID`, `In-Reply-To`, and `References` that could be used to link messages together. But the definitions were vague, and the standard allowed more flexibility than mail programs could actually handle.
+The server may have received none of this yet. Waiting for the next sync to explain what happened would leave the inbox behind the actions just taken on the device.
 
-In practice, different email clients interpreted these headers differently. Some ignored `References` entirely. Some truncated it after a few entries. Some relied on subject line matching instead. The result was that threading worked sometimes, on some clients, with some servers — but never reliably everywhere.
+That is why Mailtemi keeps local relationships between a conversation and its replies. A draft can stay beside the messages it answers, and the conversation can reflect a reply as it moves through saving, sending and the result of that send.
 
-By the late 1990s, Jamie Zawinski (one of the original Netscape engineers) had developed a threading algorithm for Netscape Mail that could handle the chaos. His algorithm was designed to be "incredibly robust in the face of garbage input" — it could reconstruct threads even when headers were missing, malformed, or inconsistent. This algorithm was later formalized as RFC 5256 in 2008 and remains the basis for threading in many email clients today.
+## From Outbox to Sent
 
-Gmail, launched in 2004, popularized the conversation view that grouped related messages together. It worked well because Gmail controlled both the client and the server. But for email clients that talk to multiple servers using different protocols, the problem remained.
+An app built for a single service can follow that service’s sending model. Mailtemi connects to servers with different capabilities, so it has to coordinate more of the process.
 
-## The problem: every protocol threads differently
+Some services file the sent copy themselves. Others leave that job to the client. A send can also fail and leave the reply waiting in the Outbox, still attached to the conversation it belongs to.
 
-Even today, threading is not standardized. Different servers and protocols handle it in incompatible ways:
+Mailtemi has to connect the local reply, the send result and the saved copy into one consistent view. That includes keeping failures visible, being clear when a send’s outcome is uncertain, and recognizing the synchronized Sent copy as the same reply.
 
-- **JMAP servers** often assign drafts and sent items their own separate thread IDs
-- **Gmail** returns sent and draft items with the same `threadId` as the original conversation
-- **IMAP** has no native threading at all — clients must reconstruct conversations from MIME headers (`In-Reply-To`, `References`)
-- **MS Exchange** uses a proprietary `thread-index` header that other servers ignore
+## Building a local view
 
-The result is that a multi-account email client can feel inconsistent. Your Gmail account might thread conversations correctly, while your Fastmail or Exchange account seems to scatter replies and drafts across unrelated views.
+Mailtemi stores conversation records and message relationships locally. Server-provided grouping is useful input, alongside the information messages carry about what they reply to. JMAP supplies thread IDs, although grouping behavior can differ between servers.
 
-Users should not have to think about any of this. A conversation should just feel like a conversation.
+The model also has to cope with mail arriving out of order or moving between folders. A conversation’s context should follow its messages through those changes.
 
-## What changed visually
+## Making that state visible
 
-The email list now displays conversations with participant information at a glance:
+The inbox now brings more of that context into each row. Conversation avatars show the people who actually wrote, with the most recent writer in front. The names line helps make the exchange recognizable without opening it.
 
-**Before:** Subject line and sender name only
-**After:** "Alice, me, Bob 3" — showing participants, whether you replied, and the message count
+A small “Me” indicator reflects the state of a reply: saved as a draft, sending, sent or failed. It gives local work a place in the conversation, including the time before it has finished syncing.
 
-Drafts now appear at the bottom of the conversation viewer instead of being isolated in the Drafts folder. A red "Draft" label makes them easy to identify, and a delete button allows quick cleanup. This makes it natural to continue editing a reply or discard it.
+Calendar invitations carry context too. A small calendar marker identifies an invitation, with a different mark when the conversation contains an update or cancellation. It reflects the invitation messages in that conversation; a response to the meeting is a separate matter.
 
-## Why full context matters
+These details come from the conversation’s messages and local state, so the list can explain more of what is happening behind a subject line.
 
-This is not just about aesthetics.
+## Toward full offline use
 
-When drafts are disconnected from their parent conversation, you lose context. You have to remember what you were replying to, or navigate back to find the original thread. It is easy to lose track of half-written replies, especially across multiple accounts.
+Full offline mode is still a longer-term goal. It includes downloading the entire archive and searching it locally, together with enough local knowledge to keep conversations understandable without a server connection.
 
-With drafts appearing in context:
-- You see exactly what you were replying to
-- You can continue editing or discard directly
-- The conversation list shows when you have a draft waiting, so you know work is pending
-
-This also helped on the development side. Threading bugs — where sent items or drafts failed to join the right conversation — became much easier to detect. If the conversation display looks wrong, something is wrong. The UI became a debugging tool.
-
-## How the top row works
-
-The participant display uses a two-pass algorithm:
-
-**Pass 1:** Scan all items to detect if the user sent any email in this conversation
-
-**Pass 2:** Collect participant names from all items, filtering out the user's own addresses
-
-The result is rendered as "Alice, me, Bob" — where "me" appears only if you actually participated. Message count (excluding drafts) appears at the end.
-
-The UI handles truncation carefully, avoiding mid-word breaks. On iOS, this uses Canvas-based text measurement to calculate exactly how many names fit.
-
-## Cross-protocol threading
-
-To make conversations consistent across protocols, Mailtemi relies on official email standards:
-
-**RFC 5322 headers:** When composing a reply, the app generates proper `In-Reply-To` and `References` headers. These are the standard MIME headers that email servers use to establish threading relationships. Any standards-compliant server will recognize these and thread the conversation correctly.
-
-**JMAP threading:** For JMAP accounts, the server provides explicit thread IDs. However, different JMAP servers behave differently — some group drafts and sent items together, others do not. The app handles both cases.
-
-**IMAP reconstruction:** IMAP has no native threading. The app reconstructs conversations by analyzing the `In-Reply-To` and `References` headers of each message, building the thread structure locally.
-
-**MS Exchange:** For Exchange accounts, the app also respects the `thread-index` header used by Microsoft Outlook, ensuring compatibility with messages sent from Outlook clients.
-
-## Looking ahead
-
-This work is also a foundation for future improvements.
-
-For now, the goal was correctness: make conversations feel consistent regardless of which account or protocol is involved. The UI may not look dramatically different, but the threading underneath is now significantly more reliable.
+Today, server thread IDs remain part of the matching process, with local message relationships providing additional links. Further work will reduce that dependence, building toward a conversation model that the device can maintain for itself.
