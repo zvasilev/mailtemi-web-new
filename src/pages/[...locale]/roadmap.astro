@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { localeStaticPaths, useTranslations } from '../../i18n/utils';
 export const getStaticPaths = localeStaticPaths;
@@ -16,11 +17,17 @@ const items = await Promise.all(entries.map(async entry => ({ ...entry, ...await
       <p class="roadmap-lead">{t('road.nextLead')}</p>
     </header>
     <div class="roadmap-items">
-      {items.map(({ id, data, Content }) => <article class:list={['roadmap-item', { 'desktop-item': id.endsWith('/gtk') }]}>
+      {items.map(({ id, data, Content }) => <article class:list={['roadmap-item', { 'desktop-item': id.endsWith('/gtk'), 'with-image': Boolean(data.image) }]}>
         <div class="roadmap-copy">
           <h2>{data.title}</h2>
           <div class="roadmap-description"><Content /></div>
         </div>
+        {data.image && <figure class="roadmap-visual">
+          <a href={data.image.src} aria-label={data.imageAlt}>
+            <Image src={data.image} alt={data.imageAlt} widths={[420, 700, 1050, 1400]} sizes="(max-width: 600px) 85vw, (max-width: 900px) 80vw, 520px" format="webp" loading="lazy" />
+          </a>
+          {data.caption && <figcaption>{data.caption}</figcaption>}
+        </figure>}
       </article>)}
     </div>
   </section>
@@ -37,6 +44,14 @@ const items = await Promise.all(entries.map(async entry => ({ ...entry, ...await
   .roadmap-item:first-child { background:#edf2fb; }
   .desktop-item { grid-column:1 / -1; }
   .desktop-item .roadmap-description { max-width:780px; }
+  .desktop-item.with-image { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; gap:26px; }
+  .roadmap-visual { margin:24px 0 0; min-width:0; }
+  .desktop-item.with-image .roadmap-visual { margin:0; }
+  .roadmap-visual a { display:block; cursor:zoom-in; border-radius:14px; }
+  .roadmap-visual img { display:block; width:100%; height:auto; }
+  .roadmap-visual figcaption { margin-top:12px; color:var(--muted); font-size:.75rem; line-height:1.5; text-align:center; }
+  .roadmap-description :global(p + p) { margin-top:16px; }
+  @media(max-width:900px) { .desktop-item.with-image { grid-template-columns:1fr; gap:24px; } }
   h2 { font-size:clamp(1.5rem,2.6vw,2rem); line-height:1.2; letter-spacing:-.035em; font-weight:600; margin:0 0 16px; }
   .roadmap-description { color:var(--muted); font-size:1rem; line-height:1.7; max-width:440px; }
   .roadmap-description :global(p) { margin:0; }

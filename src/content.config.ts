@@ -92,6 +92,13 @@ const releases = defineCollection({
 });
 const roadmap = defineCollection({
  loader: glob({pattern:'**/*.md',base:'./src/content/roadmap'}),
- schema: z.object({title:z.string(),order:z.number().default(0),draft:z.boolean().default(false)}),
+ schema: ({ image }) => z.object({
+   title: z.string(),
+   order: z.number().default(0),
+   draft: z.boolean().default(false),
+   image: image().optional(),
+   imageAlt: z.string().default(''),
+   caption: z.string().optional(),
+ }),
 });
 export const collections = { releases, roadmap, blog, pages, features, featureSections, homepage };
