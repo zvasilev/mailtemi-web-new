@@ -54,7 +54,10 @@ const href = (p: string) => localePath(lang, p);
       </header>
 
       {post.data.image && (
-        <img class="post-hero card" src={post.data.image} alt={post.data.imageAlt ?? post.data.title} width="880" data-reveal />
+        <picture>
+          {post.data.imageMobile && <source media="(max-width: 600px)" srcset={post.data.imageMobile} />}
+          <img class="post-hero card" src={post.data.image} alt={post.data.imageAlt ?? post.data.title} width="880" data-reveal />
+        </picture>
       )}
 
       {post.data.machineTranslated && (

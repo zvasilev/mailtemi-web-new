@@ -1,23 +1,57 @@
 ---
 title: "Emoji reactions"
-subtitle: A small reply that works beyond Mailtemi.
-image: "/images/posts/emoji-reactions.webp"
-imageAlt: A message from Jack Tan in Mailtemi, with two thumbs-up reactions and a heart beneath it.
+subtitle: How a thumbs-up finds the right message, even across different mail apps.
+image: "/images/posts/email-reactions-hero.webp"
+imageAlt: A paper email linked by an orange thread to a small thumbs-up acknowledgement.
 author: Zhivko Vasilev
-date: 2026-12-10
+date: 2026-12-08
 categories: ["Email"]
 featured: false
 draft: false
 ---
 
-Sometimes a message only needs a quick acknowledgement: the plan works, the file arrived, or the update was useful. Mailtemi lets that reply be an emoji reaction.
+Jack writes to say the slides are final. Fifteen minutes later, Ines tells everyone when the press kit goes out. You want to thank Jack. If you reply with just a 👍, will everyone know whose update you mean?
 
-## Right beside the message
+In Mailtemi, you can put it right under Jack’s email.
 
-Reactions appear beneath the message they refer to. In the example above, a thumbs-up and a heart acknowledge Jack’s update. Matching reactions share a small count, keeping those responses together.
+![Jack’s update has two thumbs-up reactions and a heart. Ines’s later email about the press kit appears below them.](/images/posts/emoji-reactions.webp)
 
-## Still email
+## Pick the message
 
-Email reactions are already available in [Fastmail](https://www.fastmail.com/blog/emoji-reactions/) and [Gmail](https://support.google.com/mail/answer/14080429?hl=en), and [RFC 9078](https://www.rfc-editor.org/rfc/rfc9078.html) describes a simple way to send them as email replies linked to the original message. They are a natural fit for Mailtemi: when “agreed” is all there is to say, a quick reaction saves composing a reply. Supporting mail apps can display the reaction beside the original message; other apps can show the emoji as a short reply.
+The smiley button in the toolbar reacts to the latest message. Here, that would be Ines’s. To answer Jack, open the **…** menu on his message and choose **React**.
 
-For anything that needs explanation, a normal reply is still there. Reactions are a small way to acknowledge a message when there is nothing more to add.
+Before you pick an emoji, keep in mind that **a reaction goes to everyone included in Reply All**. Mailtemi sends it as soon as you choose it. There’s no undo.
+
+You can also tap the 👍 already under Jack’s message to add yours. The count goes from two to three. Mailtemi highlights reactions you’ve sent, and tapping yours again leaves the count alone. You can still add a different emoji.
+
+## Who reacted, and who wrote?
+
+In the inbox, look at the preview under *Press kit*.
+
+![The Press kit conversation lists Lena, Omar and Ines as writers. Its preview reads “👍 Jack”.](/images/posts/emoji-reactions-inbox.webp)
+
+Jack gave the press kit a thumbs-up. You can see that without opening the conversation. The names and avatars still belong to Lena, Omar and Ines, the people who wrote the emails. Jack’s reaction brings the conversation back up the list without adding a fourth writer or another message to read.
+
+You can also acknowledge a file with a 👍 and still owe the sender an answer. Mailtemi won’t mark the email as answered just because you reacted.
+
+## One email, two ways to read a reaction
+
+[Fastmail](https://www.fastmail.com/blog/emoji-reactions/) and Mailtemi both use [RFC 9078](https://www.rfc-editor.org/rfc/rfc9078.html). That’s part of what made reactions worth adding to Mailtemi. You can agree with someone in a single tap even if they use a different mail app.
+
+A reply’s `In-Reply-To` header identifies the exact message it answers. The line `Content-Disposition: reaction` tells the receiving app to treat the emoji as a reaction. Typing the very same 👍 into a regular reply still gives you a regular reply.
+
+[Gmail uses a different format](https://developers.google.com/workspace/gmail/reactions/format). Mailtemi includes both formats in one email, along with an HTML version. A reader whose app understands neither can still see the emoji on its own, without a signature or a copy of the whole conversation.
+
+In testing, a heart sent from Mailtemi on iOS and a thumbs-up sent from Android both appeared under the original message in Fastmail. Gmail on the web also displayed a reaction sent from Mailtemi on iOS. In the other direction, Mailtemi displayed reactions from both services.
+
+## When the reaction arrives first
+
+Sometimes the reaction arrives before the email it belongs to. Mailtemi shows it as a short email until the original arrives, then moves the emoji underneath it.
+
+If your own reaction fails to send, Mailtemi removes it from the count and shows the failed email so you can retry or discard it.
+
+## When is React available?
+
+Turn on conversation view for a JMAP or IMAP/SMTP account. Microsoft Graph accounts show reactions as ordinary mail.
+
+Mailtemi offers **React** on personal mail and discussion lists. It stays out of newsletters, automated mail, Junk and Trash. You also won’t see it on a message with more than 20 distinct addresses in To and Cc, or on personal mail you received only by Bcc.

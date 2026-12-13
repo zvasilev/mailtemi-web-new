@@ -11,6 +11,7 @@ const blog = defineCollection({
     subtitle: z.string().optional(),
     date: z.coerce.date().optional(),
     image: z.string().optional(),
+    imageMobile: z.string().optional(),
     imageAlt: z.string().optional(),
     author: z.string().optional(),
     categories: z.array(z.string()).default(['others']),
