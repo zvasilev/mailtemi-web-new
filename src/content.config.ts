@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { blogCategories } from './lib/blog-categories';
 
 const blog = defineCollection({
   // '-index.md' (and any other dash-prefixed file) is list-page config in the
@@ -14,7 +15,7 @@ const blog = defineCollection({
     imageMobile: z.string().optional(),
     imageAlt: z.string().optional(),
     author: z.string().optional(),
-    categories: z.array(z.string()).default(['others']),
+    categories: z.array(z.enum(blogCategories)).min(1).max(3).default(['Email']),
     draft: z.boolean().optional(),
     featured: z.boolean().optional(),
     // Set on machine-translated posts awaiting a native-speaker pass.

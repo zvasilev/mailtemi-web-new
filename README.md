@@ -76,6 +76,12 @@ title, summary (`subtitle`), date and image fields. Put the hero image under
 Write the body as plain Markdown. Set `draft: false` to publish. The filename
 sets the URL, so keep it stable after publication. Existing MDX articles work too.
 
+Choose one to three categories in Markdown, usually two. For example,
+`categories: ["Email", "Sync & Offline"]`. The available names are
+`Email`, `Calendar & Contacts`, `Protocols`, `Sync & Offline`,
+`Privacy & Security` and `News`. Use the same keys in both language files.
+The site translates the labels and links each filter to the full category archive.
+
 While running `npm run dev`, open `/drafts` (or `/bg/drafts`) to browse drafts.
 Each opens at its normal blog URL with a draft notice. Draft previews and the
 draft list exist only in the development server and are excluded entirely from

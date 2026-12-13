@@ -1,16 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { blogCategories, type BlogCategory } from '../lib/blog-categories';
+import { categoryLabel, slugifyCategory } from '../lib/blog';
 import PostCard from './PostCard.astro';
 import { defaultLang, localePath, useTranslations, type Lang } from '../i18n/utils';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
-  currentPage: number;
-  totalPages: number;
+  currentPage?: number;
+  totalPages?: number;
+  category?: BlogCategory;
   lang?: Lang;
 }
 
-const { posts, currentPage, totalPages, lang = defaultLang } = Astro.props;
+const { posts, currentPage = 1, totalPages = 1, category, lang = defaultLang } = Astro.props;
 
 const t = useTranslations(lang);
 const href = (p: string) => localePath(lang, p);
@@ -29,7 +32,16 @@ const pageUrl = (n: number) => href(n <= 1 ? 'blog' : `blog/page/${n}`);
       {import.meta.env.DEV && <p><a href={href('drafts')}>{t('post.drafts')} →</a></p>}
     </div>
 
-    <div class="post-grid list-grid">
+    <nav class="categories" aria-label={t('blog.filterLabel')}>
+      <a href={href('blog')} aria-current={!category ? 'page' : undefined}>{t('blog.filterAll')}</a>
+      {blogCategories.map((name) => (
+        <a href={href(`categories/${slugifyCategory(name)}`)} aria-current={category === name ? 'page' : undefined}>
+          {categoryLabel(name, lang)}
+        </a>
+      ))}
+    </nav>
+
+    <div class="post-grid">
       {posts.map((post, i) => <PostCard post={post} delay={(i % 3) * 100} lang={lang} />)}
     </div>
 
@@ -52,7 +64,35 @@ const pageUrl = (n: number) => href(n <= 1 ? 'blog' : `blog/page/${n}`);
     min-height: 60vh;
   }
 
-  .list-grid {
-    margin-top: 44px;
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 28px 0;
+  }
+
+  .categories a {
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .categories a:hover {
+    color: var(--brand);
+    background: var(--peach);
+  }
+
+  .categories a[aria-current] {
+    color: white;
+    background: var(--brand);
+  }
+
+  @media (max-width: 600px) {
+    .categories { gap: 6px; margin: 20px 0; }
+    .categories a { padding: 8px 9px; font-size: 0.84rem; }
   }
 </style>

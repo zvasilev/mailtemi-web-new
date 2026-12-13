@@ -1,4 +1,5 @@
 ---
+import { blogCategories } from '../../../lib/blog-categories';
 import Base from '../../../layouts/Base.astro';
 import { getPostsForLang, slugifyCategory, categoryLabel } from '../../../lib/blog';
 import { localeStaticPaths, localePath, useTranslations } from '../../../i18n/utils';
@@ -10,16 +11,10 @@ const t = useTranslations(lang);
 const href = (p: string) => localePath(lang, p);
 
 const posts = await getPostsForLang(lang);
-const counts = new Map<string, { name: string; count: number }>();
-for (const post of posts) {
-  for (const cat of post.data.categories) {
-    const slug = slugifyCategory(cat);
-    const entry = counts.get(slug) ?? { name: cat, count: 0 };
-    entry.count += 1;
-    counts.set(slug, entry);
-  }
-}
-const categories = [...counts.entries()].sort((a, b) => b[1].count - a[1].count);
+const categories = blogCategories.map(name => ({
+  name,
+  count: posts.filter(post => post.data.categories.includes(name)).length,
+}));
 ---
 
 <Base title={t('cats.pageTitle')} description={t('cats.pageDesc')} lang={lang} path="categories">
@@ -31,8 +26,8 @@ const categories = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)
         <p class="section-lead">{t('cats.lead')}</p>
       </div>
       <div class="cat-cloud" data-reveal style="--reveal-delay: 120ms">
-        {categories.map(([slug, { name, count }]) => (
-          <a class="cat-pill card" href={href(`categories/${slug}`)}>
+        {categories.map(({ name, count }) => (
+          <a class="cat-pill card" href={href(`categories/${slugifyCategory(name)}`)}>
             {categoryLabel(name, lang)} <span>{count}</span>
           </a>
         ))}
