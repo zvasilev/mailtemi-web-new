@@ -48,13 +48,14 @@ const items = await Promise.all(entries.map(async entry => ({ ...entry, ...await
   .roadmap-visual { margin:24px 0 0; min-width:0; }
   .desktop-item.with-image .roadmap-visual { margin:0; }
   .roadmap-visual a { display:block; cursor:zoom-in; border-radius:14px; }
-  .roadmap-visual img { display:block; width:100%; height:auto; }
+  .roadmap-visual img { display:block; width:100%; height:auto; border-radius:14px; }
   .roadmap-visual figcaption { margin-top:12px; color:var(--muted); font-size:.75rem; line-height:1.5; text-align:center; }
   .roadmap-description :global(p + p) { margin-top:16px; }
   @media(max-width:900px) { .desktop-item.with-image { grid-template-columns:1fr; gap:24px; } }
   h2 { font-size:clamp(1.5rem,2.6vw,2rem); line-height:1.2; letter-spacing:-.035em; font-weight:600; margin:0 0 16px; }
   .roadmap-description { color:var(--muted); font-size:1rem; line-height:1.7; max-width:440px; }
   .roadmap-description :global(p) { margin:0; }
+  .roadmap-description :global(a) { color:var(--brand); text-decoration:underline; text-underline-offset:3px; }
   @media(max-width:700px) { .roadmap-item { padding:26px; } }
   @media(max-width:600px) {
     .roadmap-page { padding:48px 20px 60px; }
