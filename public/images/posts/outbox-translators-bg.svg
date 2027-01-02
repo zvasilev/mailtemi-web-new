@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 508" width="700" height="508" role="img" aria-label="Една бележка става три различни заявки.">
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;fill:#17211f}
+.b{font-weight:650}.s{font-size:17px;fill:#51605d}.m{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:18px}
+.srv{fill:#e0f2ef;stroke:#0c665d;stroke-width:1.6}.wish{fill:#fdf1dc;stroke:#9a5a00;stroke-width:1.6}.card{fill:#fff;stroke:#d3dcda;stroke-width:1.6}
+.ts{fill:#0c665d;font-size:17px;font-weight:600}.tw{fill:#9a5a00;font-size:17px;font-weight:600}.e{fill:none;stroke:#51605d;stroke-width:2}</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#51605d"/></marker></defs>
+<rect width="700" height="508" fill="#f6f8f8"/>
+<rect class="wish" x="24" y="24" width="652" height="128" rx="14"/><text class="tw" x="48" y="58">Една бележка върху писмото на Jack</text>
+<text class="m" x="48" y="94">"mailboxIds/12": null</text><text class="m" x="48" y="126">"mailboxIds/40": true</text>
+<text class="s" x="652" y="94" text-anchor="end">не в Inbox</text><text class="s" x="652" y="126" text-anchor="end">в Archive</text>
+<path class="e" d="M60 152V438"/><path class="e" d="M60 222H98" marker-end="url(#a)"/><rect class="srv" x="106" y="176" width="570" height="92" rx="12"/><text class="ts" x="128" y="212">IMAP</text><text class="m" x="128" y="244">UID MOVE 123 "Archive"</text><path class="e" d="M60 330H98" marker-end="url(#a)"/><rect class="srv" x="106" y="284" width="570" height="92" rx="12"/><text class="ts" x="128" y="320">JMAP</text><text class="m" x="128" y="352">{"mailboxIds/a": null, "mailboxIds/k": true}</text><path class="e" d="M60 438H98" marker-end="url(#a)"/><rect class="srv" x="106" y="392" width="570" height="92" rx="12"/><text class="ts" x="128" y="428">Microsoft Graph</text><text class="m" x="128" y="460">POST /messages/{id}/move</text>
+</svg>

@@ -1,0 +1,193 @@
+---
+title: "Six changes, no signal"
+subtitle: Ines lands in Lisbon, and her Outbox empties itself. The second half is about how.
+image: "/images/posts/outbox-hero.webp"
+imageAlt: Three moments of the same Outbox. Six changes waiting offline, then syncing one after another, then everything is synced.
+author: Zhivko Vasilev
+date: 2027-01-09
+categories: ["Sync & Offline", "Protocols"]
+featured: false
+draft: true
+---
+
+It’s Saturday, and Ines is somewhere over Spain, writing a reply.
+
+[Last time](/blog/two-calendars-one-friday/) she was about to fly to Lisbon, with a few mails to read on the plane. One of them is from Alice: three photos from the school play. “Which one should go to the grandparents?”
+
+“The third one,” Ines writes. “Everybody is looking at the camera, even the tree.”
+
+She taps **Send**. There’s no signal up there. So where does her answer go?
+
+## Six small things
+
+The flight is long enough for a little tidying up. She puts a star on Luca’s ideas for the weekend, and archives Jack’s mail about the slides. Nora has a new phone number, so Ines corrects it in her contacts. Tram 28 goes into the calendar. And in Files there’s a new folder, called Lisbon.
+
+Her phone shows all of it at once. The star is there, Jack’s mail has left the Inbox, Nora has her new number.
+
+![Ines’s phone in airplane mode. In the Inbox, Alice’s mail is answered, Luca’s has a star and Jack’s is gone. Beside it, Nora’s contact with the new number.](/images/posts/outbox-plane.webp)
+
+The server knows nothing about it. As far as the server can tell, Ines boarded a plane and went quiet.
+
+## One list for everything
+
+Most mail apps have an Outbox, and it holds one kind of thing: mail that is waiting to be sent. Mailtemi’s was the same. A star, a contact or an event waited too, but nowhere anyone could see.
+
+That’s fine until something gets stuck. Say an event can’t be saved, and Ines is reading her mail. Where should the app tell her? In the calendar, which she isn’t looking at? In the Inbox, where it has no business? For a moment at the bottom of the screen, and then never again?
+
+So now there’s one Outbox, and it lists everything that the server doesn’t have yet: mails, drafts, stars, moves, contacts, events, files and folders, from all accounts. Each has one row, which says what is about to happen to it.
+
+![Ines’s Outbox in airplane mode: an answer to send, a star to add, a mail to archive, a contact to change, an event to add and a folder to create. Beside it, the menu with the number 6 next to Outbox.](/images/posts/outbox-offline.webp)
+
+*New: the Outbox shows every change that the server doesn’t have yet, and not only mail.*
+
+## 14:20, local time
+
+The plane lands. Ines opens the Outbox and switches airplane mode off.
+
+[![Ines’s Outbox while it syncs, with a play button. In the film each of the six rows gets a spinner, then a check mark, and leaves, until everything is synced.](/images/posts/outbox-landing.webp)](https://youtube.com/shorts/5RUKfd49qek)
+
+[Watch the landing on YouTube (22 seconds)](https://youtube.com/shorts/5RUKfd49qek)
+
+Every row gets a spinner, then a check mark, and then it’s gone. “Syncing 2 of 6”, and a few seconds later, “Everything is synced”. There was nothing to press and nothing to confirm. (The connection in the film is a slow one on purpose. On a good one there’s hardly time to read the list.)
+
+Somewhere else a phone buzzes, and Alice has her answer. The third one it is.
+
+The list was made for the day when something gets stuck. That it’s such a pleasure to watch on all the other days is a side effect, and a very welcome one.
+
+## When the server says no
+
+On Sunday, Ines saves the phone number of the guest house. Her mailbox is full, and the server refuses.
+
+She’s told once, in one line under the title: “1 change not synced”. A tap on it gives the server’s reason, and what can be done about it.
+
+![Under the title of Contacts, a line says that 1 change is not synced. Beside it, the dialog with the server’s reason and the buttons Try Again, Delete Contact, Show in Outbox and OK.](/images/posts/outbox-refused.webp)
+
+If she’d rather enjoy her Sunday, that’s fine too. The line goes away, the contact stays on her phone, and its row waits at the top of the Outbox, with one line that says why it’s still there.
+
+![The Outbox with one change waiting: Casa Azul, add contact. Under it, in orange: The server did not accept this change.](/images/posts/outbox-reason.webp)
+
+This is the only list in Mailtemi where a row may show an error. The Inbox, the contacts and the calendar stay as calm as they were.
+
+In the evening she throws out a few old mails with very large attachments, taps **Try Again**, and the row leaves like all the others.
+
+And for anyone who would rather not see the Outbox until it’s needed, **Show Outbox** in the Advanced settings can be *Always* or *Only on Errors*.
+
+*New: a change that the server refused stays at the top of the Outbox, with the reason and a way out.*
+
+---
+
+That’s the story. The rest is about what makes it possible, and it gets more technical with every heading.
+
+## A wish, not an order
+
+How does an app remember what Ines did on the plane?
+
+The obvious way is a list of orders. Star this, archive that, and when the network returns, carry them out from top to bottom. That’s how Mailtemi used to do it.
+
+It works well until one order changes what the next one is about. Say Ines stars a mail, takes the star off again, archives the mail, and then decides that it belongs in Work:
+
+```text
+1  star    mail 123 in Inbox
+2  unstar  mail 123 in Inbox
+3  move    mail 123 from Inbox to Archive
+4  move    mail 123 from Archive to Work     there is no 123 in Archive
+```
+
+On many servers a mail is a number in a folder. After the third order it’s in another folder, under another number, and the fourth one is looking for something that isn’t there.
+
+What Ines wants is much shorter: *this mail should be in Work, without a star.* That’s a wish and not an order, and wishes are easier to live with. Saying one twice does no harm. A new one simply replaces the old. And it can be compared with what the server has, to see whether there’s anything left to do.
+
+So the wish is now written on the thing itself. A mail, a contact, an event or a file carries two things: what the server has, and a small note about what should be different. The screen shows one laid over the other, which is why Ines sees her changes at once.
+
+![A drawing. On one side the object has two layers: what the server has, and a note of what should be different. The screen shows both together. The Outbox lists every object that carries a note.](/images/posts/outbox-two-layers-en.svg)
+
+The note stays until the server has agreed to exactly that. And the Outbox is nothing more than the list of everything that carries a note. Nothing is stored for the list itself, so there’s nothing in it that could be out of date. It’s also why a mail, a contact and a tram can stand in one list.
+
+## The note already had a standard
+
+Contacts and events have modern formats, and both are JSON: [JSContact](https://www.rfc-editor.org/rfc/rfc9553.html) for a contact and [JSCalendar](https://www.rfc-editor.org/rfc/rfc8984.html) for an event. Both describe the same small thing, a **PatchObject**. It’s a set of paths, each with the value that should be there. `null` takes something away.
+
+Nora’s new number, as it waited on the plane:
+
+```json
+{
+  "phones/p1/number": "+359 88 555 0427"
+}
+```
+
+Her name, her address and her photo aren’t mentioned. If Ines corrects the address on her laptop in the meantime, that correction stays.
+
+JSCalendar needs the same thing for repeating events. When a weekly meeting moves on one single day, the series stays as it is, and that day gets a patch. JSContact uses it for a card in several languages. And [JMAP](https://www.rfc-editor.org/rfc/rfc8620.html#section-5.3) sends changes to the server in the very same form, so with a JMAP account the note on the phone is almost the request itself.
+
+It worked so well for contacts and events that the next question asked itself. Could everything wait this way?
+
+## A mail is not JSON
+
+Files didn’t need much persuading. A file on a JMAP server is a small JSON object too, with a name and a folder, and renaming one is a patch with a single line. Files have some rules of their own, but the idea is the same.
+
+Mail was the difficult one. To a mail server from the last century, a mail is a number in a folder with a few flags on it. There’s no object there, and so there’s nothing to patch.
+
+So Mailtemi pretends that there is. Every mail is treated as if it were a JMAP mail, with its folders under `mailboxIds` and its marks under `keywords`. The patch over it is synthetic: it describes an object that the server may never have heard of.
+
+Jack’s mail, archived somewhere over Spain:
+
+```json
+{
+  "mailboxIds/12": null,
+  "mailboxIds/40": true,
+  "keywords/$seen": true
+}
+```
+
+Not in the Inbox any more, in the Archive instead, and read. The numbers 12 and 40 belong to the phone and not to the server. They have to: a folder that Ines makes on the plane has no name on the server yet, and she can still move mail into it.
+
+Now everything speaks one language. A star, a phone number and a tram wait in the same way, survive a restart in the same way, and stand in the same list.
+
+## Explaining it to IMAP
+
+The IMAP that most mail servers still speak goes back to the eighties. It doesn’t know what a patch is, and it’s too late to teach it. It also doesn’t have to know. Between the note and the server stands a translator, which reads the wish and says it in words that the server understands.
+
+![A drawing. One note, not in Inbox and in Archive, becomes UID MOVE for IMAP, Email/set for JMAP and a move request for Microsoft Graph.](/images/posts/outbox-translators-en.svg)
+
+For JMAP there’s hardly anything to translate. For IMAP there’s a little more, because the same wish can need different words. A newer server can move a mail in one step. An older one can only copy it and then remove the original.
+
+And then there’s the tunnel. If the connection breaks in the middle of a move, nobody on the phone’s side knows where the mail is now: still in the Inbox, already in the Archive, or for a moment in both. Guessing is how mail gets lost, or doubled. So before a request leaves, the note says that it’s on its way. If no answer comes, the next step is a question, *where is this mail?*, and only then whatever is left to do.
+
+The translator itself has no connection and no database. A wish goes in and a line of text comes out; an answer goes in and a fact comes out. That makes it easy to test with every strange answer a server has ever given, without needing the server.
+
+## What a yes is worth
+
+One last case. It looks small, and most of the design is there because of it.
+
+Back at the gate, the new event is on its way to the server as “Tram 28”. Before the answer comes, Ines changes the title to “Tram 28, before the queue”. Then the server says yes.
+
+Yes to what? To “Tram 28”, and to nothing else. If the app took that yes for the whole event, the new title would be forgotten. So the phone remembers what it has sent, beside what is wanted by now. Simplified, it looks like this:
+
+```json
+{
+  "patch": { "title": "Tram 28, before the queue" },
+  "out":   { "title": "Tram 28" }
+}
+```
+
+The answer settles `out`. The note still says something else, so it goes out again, and this time the yes is for all of it.
+
+That makes three rules, and everything above follows from them:
+
+- **A wish, never an order.** It can be repeated, replaced and compared.
+- **First written down, then sent.** A phone with an empty battery forgets nothing.
+- **An answer settles what was asked, and nothing else.**
+
+## What is still an order
+
+Sending a mail is not a wish. It happens once, it reaches people, and it can’t be taken back. So a mail that is waiting to be sent is still an order, and only looks like its neighbours in the list. If the connection breaks at the very moment of sending, it isn’t quietly sent again. The Outbox says that the mail may not have been sent, and leaves the decision to Ines.
+
+A few other things still wait in the old way. On Gmail over IMAP, for example, some deletes and some moves to Junk aren’t in the list yet.
+
+## The way home
+
+Ines has her recent mail on her phone, and whatever she does to it now finds its own way to the server.
+
+On the flight back she’ll want the name of that little restaurant, from a mail four years ago. That one isn’t on her phone. A whole archive that travels with her is on the [roadmap](/roadmap/), and it needs exactly this under it: a phone that can be away for weeks and still knows what it owes.
+
+But that’s a story for a longer flight.
