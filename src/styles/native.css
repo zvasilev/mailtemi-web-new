@@ -88,6 +88,8 @@
 .card { border-radius:16px; box-shadow:none; }
 .prose { line-height:1.8; }
 .prose { overflow-wrap:anywhere; }
+.post-page .prose a { color:var(--brand); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.post-page .prose a:hover { text-decoration-thickness:2px; }
 .page-heading { padding:55px 44px 25px; }
 .page-heading h1 { font-size:clamp(2rem,4vw,2.8rem); margin:0 0 15px; letter-spacing:-.04em; }
 .page-heading p { color:var(--muted); }
