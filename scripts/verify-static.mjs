@@ -18,6 +18,9 @@ const files = await walk(fileURLToPath(root));
 for (const path of files.filter(path => extname(path) === '.html')) {
   const html = await readFile(path, 'utf8');
   assert.ok(!html.includes('data-blog-editor'), `Local editor leaked into ${path}`);
+  // A shared link shows this picture. A redirect and a page kept out of search have none.
+  const shared = /property="og:image" content="https:\/\/mailtemi\.com(\/[^"]+\.jpg)"/.exec(html)?.[1];
+  assert.ok(shared ? await exists(new URL(`.${shared}`, root)) : /name="robots" content="noindex/.test(html), `No picture for shared links in ${path}`);
   for (const match of html.matchAll(/(?:href|src)="(\/(?!\/)[^"?#]*)(?:[?#][^"]*)?"/g)) {
     const target = new URL(`.${decodeURI(match[1])}`, root);
     assert.ok(await exists(target) && (extname(target.pathname) || await exists(new URL('index.html', target.href.endsWith('/') ? target : target.href + '/'))), `Broken internal link ${match[1]} in ${path}`);
@@ -43,6 +46,9 @@ for (const lang of ['en', 'bg']) {
   }
 }
 assert.ok(!await exists(new URL('__editor/', root)));
+// The host serves 404.html for every wrong address: a redirect there reloads forever.
+const notFound = await readFile(new URL('404.html', root), 'utf8');
+assert.ok(!/http-equiv="refresh"/i.test(notFound) && notFound.includes('notfound'), '404.html is not the "not found" page');
 console.log(`Verified ${files.filter(path => extname(path) === '.html').length} static pages: internal links, domain, drafts, editor exclusion and legal redirects.`);
 
 const legacyRoutes = JSON.parse((await readFile(new URL('../tests/legacy-routes.json', import.meta.url), 'utf8')).replace(/^\uFEFF/, ''));

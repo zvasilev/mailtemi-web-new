@@ -29,7 +29,7 @@ const t = useTranslations(lang);
 const href = (p: string) => localePath(lang, p);
 ---
 
-<Base title={`${post.data.title} — ${t('blog.brand')}`} description={post.data.subtitle} ogType="article" lang={lang} path={`blog/${slug}`} noindex={Boolean(post.data.draft)}>
+<Base title={`${post.data.title} — ${t('blog.brand')}`} description={post.data.subtitle} ogType="article" lang={lang} path={`blog/${slug}`} noindex={Boolean(post.data.draft)} image={post.data.image && `/og/${lang}/${slug}.jpg`}>
   <article class="section post-page">
     <div class="wrap">
       <header class="post-head" data-reveal>

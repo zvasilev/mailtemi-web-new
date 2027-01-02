@@ -73,6 +73,8 @@ current locations under `src/content/blog` and `src/content/pages`.
 Copy `templates/blog.md` to `src/content/blog/en/your-slug.md`. Fill in the
 title, summary (`subtitle`), date and image fields. Put the hero image under
 `public/images/posts/` and reference `/images/posts/name.webp`; add `imageAlt`.
+Shared links show the same image: the build makes a JPEG of it under `/og/`. An SVG
+needs a `name.share.png` beside it, because the build machine has other fonts.
 Write the body as plain Markdown. Set `draft: false` to publish. The filename
 sets the URL, so keep it stable after publication. Existing MDX articles work too.
 

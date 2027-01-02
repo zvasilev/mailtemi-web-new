@@ -27,10 +27,13 @@ const categoryRedirects = Object.fromEntries(
   ])),
 );
 
+// The home page says all that the features page did; its old address leads there.
+const pageRedirects = { '/features': '/#mail', '/bg/features': '/bg/#mail' };
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://mailtemi.com',
-  redirects: { '/404': '/404.html', ...categoryRedirects },
+  redirects: { ...categoryRedirects, ...pageRedirects },
   i18n: {
     locales: ['en', 'bg'],
     defaultLocale: 'en',
