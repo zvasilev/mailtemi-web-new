@@ -44,6 +44,7 @@ We count how many messages were sent and how many failed, never whose they were.
 
 ### 4. What else leaves your device
 
+- **Adding an account.** To find the settings of your mail server, the app can ask Mozilla's public directory about your email domain. It sends the domain alone, never your address. Mozilla sees your IP address.
 - **Sender photos.** The app can ask Gravatar for a picture, with a hash of the sender's address, and look for a company's logo on its website. They see your IP address. This is on at first; turn it off in Settings > Advanced.
 - **Pictures inside a mail** load from the sender's server, which then learns that you opened the mail, when, and from which IP address. This is on at first; choose to be asked in Settings > Advanced > Show Remote Images.
 - **Crash reports on Android.** The app from Google Play sends them to [Firebase Crashlytics](https://firebase.google.com/support/privacy): the place in the code, the device model, the versions and an identifier of the installation.
